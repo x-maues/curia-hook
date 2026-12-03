@@ -1,0 +1,32 @@
+pools initialized: 217553 dynamic: 3090
+swaps over 7 days: 860,276
+  static, no hook      swaps   613,821  priced volume $  1,685,528,110
+  dynamic fee          swaps    98,184  priced volume $    407,154,919
+  static fee, hooked   swaps   148,271  priced volume $    126,769,218
+dynamic-fee hooks by priced volume:
+  0x0000113dcf4add69999fad8f20f2b63f979bfcc0  pools    2  swaps   17,928  $    374,057,882
+  0x000022ec4ebd6b12294396e852e4c3876b253cc0  pools    1  swaps   10,417  $     22,767,351
+  0xbb10beffcae36fbde7869ab3c3be37b24cc910c4  pools    2  swaps   11,917  $      4,760,744
+  0xa4e6f5500e88691fdcb289aa0e99067481434880  pools    2  swaps    2,332  $      3,522,287
+  0x47f1c7c7d5bd2039d9d3a997d91569869edf1080  pools    1  swaps    1,713  $      1,112,999
+  0x0000000aa232009084bd71a5797d089aa4edfad4  pools    2  swaps   48,356  $        455,445
+  0x9f7c0d898d94aed87b8fccbe77d419c9677728c0  pools    1  swaps       77  $        179,890
+  0x0ce2adeedcc62493cb3853a6f551426fd8b048c4  pools    1  swaps      569  $         84,294
+  0xbf9828455cdc5f02771536e3ecb3c0f931eabec4  pools    7  swaps      557  $         48,022
+  0x308a1a4ad7e6f3ad42832dd39d3da8857f08a080  pools    1  swaps       94  $         46,607
+  0x823d53f7d8b2f10722cd0eef102b62735bf160c0  pools    6  swaps      273  $         40,499
+  0x5478f0d6cbb8942808060fab82b458d6a0551000  pools    1  swaps       31  $         26,771
+  0xfde6c74f995775bc1dc3549dce9a0a25032f48c4  pools    1  swaps      380  $         17,953
+  0xbea2154cd15c7ac673d62c1f638a3a5a2ef1d080  pools    1  swaps       83  $         11,191
+  0x94b38ae9efeaa84e50cd715e51fec60114e11080  pools    1  swaps       72  $          4,564
+  0xd8c2ff2c691592fb2842068160047fb8491e0080  pools    3  swaps       98  $          3,399
+  0x530f27fc312db92b4f47a4cf3c5305e6110b20cc  pools    1  swaps       31  $          1,874
+  0x347d15a81cd331cc7e92faf8b1431140f304b0c4  pools    1  swaps       83  $          1,812
+  0x866f31562dde70d7b989c2529a9deffffd3be8cc  pools    1  swaps        3  $          1,615
+  0x37bfb8ac7c960e558657871d41ca70e07e7dbfff  pools    1  swaps       70  $          1,463
+  0x65a371317659ddb26ba76a1fad17536303352880  pools    1  swaps       12  $          1,449
+  0x23d11bf40eb3162de69924b6ca4960c0fa3e80c4  pools    1  swaps      231  $          1,340
+  0x09ff2eb94d873c6b4befde087362044a2b02e0c0  pools    1  swaps       36  $          1,301
+  0x8f29bd5c8429730fa4c46e6295c4e679ededd0cc  pools    6  swaps       48  $            924
+  0xe88bd4f9c187d7521f2880951b19d72fe5a2e0c0  pools    1  swaps       15  $            809
+[exited with code 0]

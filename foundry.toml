@@ -1,0 +1,26 @@
+[profile.default]
+src = "src"
+test = "test"
+out = "out"
+libs = ["lib"]
+solc = "0.8.26"
+optimizer = true
+optimizer_runs = 800
+evm_version = "cancun"
+gas_limit = "18446744073709551615"
+fs_permissions = [{ access = "read-write", path = "./deployments" }, { access = "read", path = "./" }]
+
+[fmt]
+line_length = 120
+
+[invariant]
+runs = 64
+depth = 60
+fail_on_revert = true
+
+[profile.ci.invariant]
+runs = 256
+depth = 120
+
+[lint]
+lint_on_build = false

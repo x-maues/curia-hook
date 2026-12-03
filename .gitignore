@@ -1,0 +1,22 @@
+out/
+cache/
+broadcast/*/31337/
+.env
+node_modules/
+.env*
+research/data/*
+!research/data/report.json
+research/rh/swaps_*.json
+research/rh/painmap_*.json
+research/rh/modliq_*.json
+research/rh/counts.json
+
+# Internal: demo script, working notes, local build and broadcast logs
+docs/DEMO.md
+PROJECT_CONTEXT.md
+CLAUDE.md
+broadcast/
+__pycache__/
+
+# Copies of other teams' READMEs, kept for our own reference only
+research/competitors/
