@@ -44,7 +44,7 @@ export const POOL_KEY = {
 export const POOL_ID = deployment.poolId as Hex;
 export const DEPLOY_BLOCK = BigInt(deployment.deployBlock);
 export const DECIMALS = { weth: 18, usdc: 6 } as const;
-export const GITHUB = "https://github.com/x-maues/curie-hook";
+export const GITHUB = "https://github.com/x-maues/curia-hook";
 export const DOCS = {
   readme: `${GITHUB}#readme`,
   research: `${GITHUB}/blob/main/research/FINDINGS.md`,
