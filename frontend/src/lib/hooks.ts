@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { useReadContracts } from "wagmi";
 import { createPublicClient, decodeEventLog, formatLog, http, numberToHex, type Address, type Hex, type Log } from "viem";
-import { ADDR, CHAIN, DEPLOY_BLOCK, LOGS_RPC, POOL_ID, POOL_KEY } from "./config";
-import { curiaAbi, poolManagerEventsAbi, stateViewAbi } from "./abis";
+import { ADDR, CHAIN, DEPLOY_BLOCK, LOGS_RPC } from "./config";
+import { DEMO_POOL, usePoolRef } from "./pool";
+import { curiaAbi, feedAbi, poolManagerEventsAbi, stateViewAbi } from "./abis";
 import { priceFromSqrtX96 } from "./math";
 import history from "./history.json";
 
@@ -10,8 +11,25 @@ const POLL = 5_000;
 
 export type Era = { policy: Address; start: number; swaps: bigint; markout: bigint; volume: bigint };
 export type Proposal = { policy: Address; floor: number; eta: number };
+export type Tier = { minFee: number; maxFee: number; delay: number };
+export type Mandate = {
+  feed: Address;
+  shift: number;
+  maxAge: number;
+  epoch: number;
+  promoteAfter: number;
+  targetPpm: number;
+  minVolume: bigint;
+  probation: Tier;
+  established: Tier;
+  seatAfter: number;
+};
+export type Standing = { tier: number; streak: number; epochStart: number; unscored: boolean; markout: bigint; volume: bigint; strikes: number };
 
 export function usePool() {
+  const ref = usePoolRef();
+  const POOL_ID = ref.id;
+  const POOL_KEY = ref.key;
   const hook = { address: ADDR.hook, abi: curiaAbi } as const;
   const { data, refetch } = useReadContracts({
     contracts: [
@@ -27,6 +45,11 @@ export function usePool() {
       { ...hook, functionName: "quote", args: [POOL_KEY, false, 0n] },
       { ...hook, functionName: "maturingBucket", args: [POOL_ID] },
       { ...hook, functionName: "openBucket", args: [POOL_ID] },
+      { ...hook, functionName: "standing", args: [POOL_ID] },
+      { ...hook, functionName: "mandate", args: [POOL_ID] },
+      { ...hook, functionName: "top", args: [POOL_ID] },
+      { address: ADDR.feed, abi: feedAbi, functionName: "latestRoundData" },
+      { ...hook, functionName: "seatOpen", args: [POOL_ID] },
     ],
     query: { refetchInterval: POLL },
   });
@@ -37,11 +60,18 @@ export function usePool() {
   const prop = r(4) as readonly [Address, number, number] | undefined;
   const curProp = r(5) as readonly [Address, number] | undefined;
   const eras = r(6) as readonly { policy: Address; start: number; swaps: bigint; markout: bigint; volume: bigint }[] | undefined;
+  const st = r(12) as readonly [number, number, number, boolean, bigint, bigint, number] | undefined;
+  const md = r(13) as
+    | { feed: Address; shift: number; maxAge: number; epoch: number; promoteAfter: number; targetPpm: number; minVolume: bigint; probation: Tier; established: Tier; seatAfter: number }
+    | undefined;
+  const top = r(14) as readonly [number, number, number] | undefined;
+  const round = r(15) as readonly [bigint, bigint, bigint, bigint, bigint] | undefined;
+  const hasMandate = !!md && md.feed !== "0x0000000000000000000000000000000000000000";
   const bucket = (x: readonly [bigint, bigint, number, number] | undefined) => (x ? { start: Number(x[2]), era: Number(x[3]) } : undefined);
   return {
     sqrtPriceX96: slot0?.[0],
     tick: slot0?.[1],
-    price: slot0 ? priceFromSqrtX96(slot0[0]) : undefined,
+    price: slot0 && !ref.custom ? priceFromSqrtX96(slot0[0]) : undefined,
     liquidity: r(1) as bigint | undefined,
     policy: pricing?.[0],
     floor: pricing?.[1],
@@ -59,7 +89,18 @@ export function usePool() {
     buyFee: r(9) as number | undefined,
     maturing: bucket(r(10)),
     open: bucket(r(11)),
+    standing: st ? ({ tier: Number(st[0]), streak: Number(st[1]), epochStart: Number(st[2]), unscored: st[3], markout: st[4], volume: st[5], strikes: Number(st[6] ?? 0) } as Standing) : undefined,
+    seatOpen: r(16) as boolean | undefined,
+    mandate: hasMandate
+      ? ({ ...md, shift: Number(md.shift), maxAge: Number(md.maxAge), epoch: Number(md.epoch), promoteAfter: Number(md.promoteAfter), targetPpm: Number(md.targetPpm), seatAfter: Number(md.seatAfter ?? 0) } as Mandate)
+      : undefined,
+    rails: top ? ({ minFee: Number(top[0]), maxFee: Number(top[1]), delay: Number(top[2]) } as Tier) : undefined,
+    /** Chainlink ETH/USD: 8 decimals. */
+    market: round ? { price: Number(round[1]) / 1e8, updatedAt: Number(round[3]) } : undefined,
     refetch,
+    key: ref.key,
+    id: ref.id,
+    ref,
   };
 }
 
@@ -99,11 +140,11 @@ const snapshotTo = BigInt((history as Snap).toBlock.replace("n", ""));
 
 const logs = createPublicClient({ chain: CHAIN, transport: http(LOGS_RPC) });
 
-function decode(l: Log): Ev | undefined {
+function decode(l: Log, poolId: Hex): Ev | undefined {
   const abi = l.address.toLowerCase() === ADDR.hook.toLowerCase() ? curiaAbi : poolManagerEventsAbi;
   try {
     const d = decodeEventLog({ abi, data: l.data, topics: l.topics }) as unknown as { eventName: string; args: Record<string, unknown> };
-    if (typeof d.args.id === "string" && d.args.id.toLowerCase() !== POOL_ID.toLowerCase()) return undefined;
+    if (typeof d.args.id === "string" && d.args.id.toLowerCase() !== poolId.toLowerCase()) return undefined;
     const ts = (l as Log & { blockTimestamp?: bigint }).blockTimestamp;
     return { name: d.eventName, args: d.args, blockNumber: l.blockNumber!, logIndex: l.logIndex!, tx: l.transactionHash!, ts: ts ? Number(ts) : 0 };
   } catch {
@@ -111,17 +152,18 @@ function decode(l: Log): Ev | undefined {
   }
 }
 
-const CHUNK = 49_000n; // the endpoint's per-request block range cap, with margin
+const CHUNK = 4_000n; // the endpoint serves only recent history, in modest ranges
+const RECENT = 4_000n; // about an hour of Unichain blocks
 
-async function fetchRange(from: bigint, to: bigint): Promise<Ev[]> {
+async function fetchRange(from: bigint, to: bigint, poolId: Hex): Promise<Ev[]> {
   const [hookLogs, pmLogs] = await Promise.all([
     logs.getLogs({ address: ADDR.hook, fromBlock: from, toBlock: to }),
     // Raw request: viem's getLogs has no plain topic filter, and this pool's id is the first indexed topic.
     logs
-      .request({ method: "eth_getLogs", params: [{ address: ADDR.poolManager, topics: [null, POOL_ID], fromBlock: numberToHex(from), toBlock: numberToHex(to) }] })
+      .request({ method: "eth_getLogs", params: [{ address: ADDR.poolManager, topics: [null, poolId], fromBlock: numberToHex(from), toBlock: numberToHex(to) }] })
       .then((raw) => raw.map((l) => formatLog(l))),
   ]);
-  const evs = [...hookLogs, ...pmLogs].map(decode).filter((e): e is Ev => !!e);
+  const evs = [...hookLogs, ...pmLogs].map((l) => decode(l, poolId)).filter((e): e is Ev => !!e);
   // Fill in timestamps an endpoint left out.
   const missing = [...new Set(evs.filter((e) => !e.ts).map((e) => e.blockNumber))];
   const times = new Map<bigint, number>();
@@ -129,32 +171,46 @@ async function fetchRange(from: bigint, to: bigint): Promise<Ev[]> {
   return evs.map((e) => (e.ts ? e : { ...e, ts: times.get(e.blockNumber) ?? 0 }));
 }
 
-// Everything fetched since the snapshot, kept across polls so each poll only asks for new blocks.
-let fetched: Ev[] = [];
-let fetchedTo = snapshotTo > DEPLOY_BLOCK ? snapshotTo : DEPLOY_BLOCK;
+// Everything fetched per pool, kept across polls so each poll only asks for new blocks. The demo pool starts from the
+// build-time snapshot; any other pool from the hook's deployment.
+const caches = new Map<string, { fetched: Ev[]; fetchedTo: bigint }>();
 
-async function catchUp(): Promise<Ev[]> {
-  const head = await logs.getBlockNumber();
-  while (fetchedTo < head) {
-    const to = fetchedTo + CHUNK < head ? fetchedTo + CHUNK : head;
-    fetched = fetched.concat(await fetchRange(fetchedTo + 1n, to));
-    fetchedTo = to;
+async function catchUp(poolId: Hex, demo: boolean): Promise<Ev[]> {
+  let c = caches.get(poolId);
+  if (!c) {
+    c = { fetched: [], fetchedTo: demo && snapshotTo > DEPLOY_BLOCK ? snapshotTo : DEPLOY_BLOCK };
+    caches.set(poolId, c);
   }
-  return fetched;
+  const head = await logs.getBlockNumber();
+  while (c.fetchedTo < head) {
+    const to = c.fetchedTo + CHUNK < head ? c.fetchedTo + CHUNK : head;
+    try {
+      c.fetched = c.fetched.concat(await fetchRange(c.fetchedTo + 1n, to, poolId));
+      c.fetchedTo = to;
+    } catch (e) {
+      // Free endpoints prune old history. Keep what is still served: the most recent blocks.
+      const recent = head - RECENT;
+      if (c.fetchedTo >= recent) throw e;
+      c.fetchedTo = recent;
+    }
+  }
+  return c.fetched;
 }
 
 /** Every Curia event and every Swap/Initialize in this pool, oldest first. */
 export function useHistory() {
-  const [events, setEvents] = useState<Ev[]>(snapshot);
+  const ref = usePoolRef();
+  const base = ref.id === DEMO_POOL.id ? snapshot : [];
+  const [events, setEvents] = useState<Ev[]>(base);
   const [live, setLive] = useState(false);
   useEffect(() => {
     let stop = false;
     const tick = async () => {
       try {
-        const fresh = await catchUp();
+        const fresh = await catchUp(ref.id, ref.demo);
         if (stop) return;
         const seen = new Set<string>();
-        const all = [...snapshot, ...fresh].filter((e) => {
+        const all = [...base, ...fresh].filter((e) => {
           const k = `${e.tx}:${e.logIndex}`;
           return seen.has(k) ? false : (seen.add(k), true);
         });
@@ -165,13 +221,15 @@ export function useHistory() {
         setLive(false);
       }
     };
+    setEvents(base);
     tick();
     const t = setInterval(tick, 12_000);
     return () => {
       stop = true;
       clearInterval(t);
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ref.id]);
   return { events, live };
 }
 

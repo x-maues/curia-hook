@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useAccount, usePublicClient, useReadContracts } from "wagmi";
 import { formatUnits, maxUint256, parseUnits } from "viem";
 import { erc20Abi, mintableAbi, quoterAbi, swapRouterAbi, wethAbi } from "../lib/abis";
-import { ADDR, POOL_KEY } from "../lib/config";
+import { ADDR } from "../lib/config";
+import { usePoolRef } from "../lib/pool";
 import { fmtNum } from "../lib/format";
 import { pips } from "../lib/math";
 import type { usePool } from "../lib/hooks";
@@ -15,6 +16,7 @@ const TOKENS = { weth: { symbol: "WETH", decimals: 18 }, usdc: { symbol: "USDC",
 /** Debounced quote from Uniswap's v4 Quoter: it simulates the swap through the hook, policy fee included. */
 function useQuote(zeroForOne: boolean, amountIn: bigint, refreshKey: unknown) {
   const client = usePublicClient();
+  const key = usePoolRef().key;
   const [out, setOut] = useState<bigint | undefined>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -28,7 +30,7 @@ function useQuote(zeroForOne: boolean, amountIn: bigint, refreshKey: unknown) {
           address: ADDR.quoter,
           abi: quoterAbi,
           functionName: "quoteExactInputSingle",
-          args: [{ poolKey: POOL_KEY, zeroForOne, exactAmount: amountIn, hookData: "0x" }],
+          args: [{ poolKey: key, zeroForOne, exactAmount: amountIn, hookData: "0x" }],
         });
         if (live) setOut(result[0]);
       } catch {
@@ -39,7 +41,7 @@ function useQuote(zeroForOne: boolean, amountIn: bigint, refreshKey: unknown) {
       live = false;
       clearTimeout(t);
     };
-  }, [client, zeroForOne, amountIn, refreshKey]);
+  }, [client, zeroForOne, amountIn, refreshKey, key]);
   return { out, failed };
 }
 
@@ -96,7 +98,7 @@ export default function TradePanel({ pool }: { pool: ReturnType<typeof usePool> 
           address: ADDR.swapRouter,
           abi: swapRouterAbi,
           functionName: "swap",
-          args: [POOL_KEY, { zeroForOne: !buy, amountSpecified: -raw, sqrtPriceLimitX96: buy ? MAX_SQRT - 1n : MIN_SQRT }, { takeClaims: false, settleUsingBurn: false }, "0x"],
+          args: [pool.key, { zeroForOne: !buy, amountSpecified: -raw, sqrtPriceLimitX96: buy ? MAX_SQRT - 1n : MIN_SQRT }, { takeClaims: false, settleUsingBurn: false }, "0x"],
         }),
     });
     await tx.run(steps);
@@ -118,7 +120,7 @@ export default function TradePanel({ pool }: { pool: ReturnType<typeof usePool> 
     <section className="card">
       <div className="spread" style={{ marginBottom: 14 }}>
         <h2>Swap</h2>
-        <span className="hint">Fee set per swap by the active policy</span>
+        <span className="hint">Fee set by the active rule</span>
       </div>
       <div className="tabs">
         <button className={buy ? "on" : ""} onClick={() => (setBuy(true), setAmount("5"))}>

@@ -17,6 +17,9 @@ export const ADDR = {
   lens: deployment.lens as Address,
   staticPolicy: deployment.staticPolicy as Address,
   momentumPolicy: deployment.momentumPolicy as Address,
+  gapPolicy: deployment.gapPolicy as Address,
+  /** Chainlink ETH/USD on Unichain Sepolia: the market price the gap policy charges against and the record is valued at. */
+  feed: deployment.feed as Address,
   poolManager: deployment.poolManager as Address,
   weth: deployment.weth as Address,
   usdc: deployment.usdc as Address,
@@ -25,6 +28,9 @@ export const ADDR = {
   quoter: "0x56dcd40a3f2d466f48e7f48bdbe5cc9b92ae4472" as Address,
   /** Uniswap v4-core PoolSwapTest: a plain router so the demo can trade without a production one. */
   swapRouter: deployment.swapRouter as Address,
+  /** Uniswap v4's PositionManager and Permit2: how anyone adds liquidity to a v4 pool. */
+  positionManager: deployment.positionManager as Address,
+  permit2: "0x000000000022D473030F116dDEE9F6B43aC78BA3" as Address,
 };
 
 export const POOL_KEY = {
@@ -52,6 +58,10 @@ export const KNOWN_POLICIES: Record<string, { name: string; blurb: string }> = {
   [ADDR.momentumPolicy.toLowerCase()]: {
     name: "Momentum",
     blurb: "0.30% base. Swaps that continue the recent price move pay up to 0.75% more; swaps that reverse it pay up to 0.05% less.",
+  },
+  [ADDR.gapPolicy.toLowerCase()]: {
+    name: "Oracle gap",
+    blurb: "0.30% base. A swap that closes a gap of more than 0.40% between this pool and Chainlink pays half the gap on top, up to 0.70% more.",
   },
 };
 

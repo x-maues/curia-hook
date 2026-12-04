@@ -1,8 +1,11 @@
 import { useEffect } from "react";
-import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { Link, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import Landing from "./pages/Landing";
-import AppPage from "./pages/AppPage";
+import AppPage, { LegacyAppRedirect } from "./pages/AppPage";
+import Research from "./pages/Research";
+import Create from "./pages/Create";
+import Pools from "./pages/Pools";
 import Policies from "./pages/Policies";
 import { ADDR, DOCS, GITHUB } from "./lib/config";
 import { addrUrl } from "./lib/format";
@@ -25,6 +28,8 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+  const inPools = pathname.startsWith("/pools");
   return (
     <>
       <ScrollToTop />
@@ -37,21 +42,28 @@ export default function App() {
           <NavLink to="/" end>
             Overview
           </NavLink>
-          <NavLink to="/app">App</NavLink>
-          <NavLink to="/policies">Policies</NavLink>
+          <NavLink to="/pools" className={() => (inPools ? "active" : "")}>
+            Pools
+          </NavLink>
+          <NavLink to="/fee-rules">Fee rules</NavLink>
+          <NavLink to="/research">Research</NavLink>
           <a href={DOCS.readme} target="_blank" rel="noreferrer">
             Docs
-          </a>
-          <a href={DOCS.research} target="_blank" rel="noreferrer">
-            Research
           </a>
         </nav>
         <ConnectButton chainStatus="icon" showBalance={false} accountStatus="address" label="Connect wallet" />
       </header>
       <Routes>
         <Route path="/" element={<Landing />} />
-        <Route path="/app" element={<AppPage />} />
-        <Route path="/policies" element={<Policies />} />
+        <Route path="/app" element={<LegacyAppRedirect />} />
+        <Route path="/fee-rules" element={<Policies />} />
+        <Route path="/policies" element={<Navigate to="/fee-rules" replace />} />
+        <Route path="/research" element={<Research />} />
+        <Route path="/pools" element={<Pools />} />
+        <Route path="/pools/:slug" element={<AppPage />} />
+        <Route path="/pools/:slug/:view" element={<AppPage />} />
+        <Route path="/pools/new" element={<Create />} />
+        <Route path="/create" element={<Navigate to="/pools/new" replace />} />
         <Route
           path="*"
           element={
@@ -77,7 +89,7 @@ export default function App() {
           <a href={DOCS.research} target="_blank" rel="noreferrer">
             Research
           </a>
-          <Link to="/policies">Policies</Link>
+          <Link to="/fee-rules">Fee rules</Link>
           <a href={addrUrl(ADDR.hook)} target="_blank" rel="noreferrer">
             Contract
           </a>

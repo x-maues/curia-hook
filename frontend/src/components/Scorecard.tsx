@@ -7,23 +7,19 @@ import type { Era } from "../lib/hooks";
  * One row per policy era. Markout is the LPs' side of every swap, valued at the pool price one window later: what LPs
  * gained (fees, uninformed flow) or lost (informed flow) trading with that era's swappers.
  */
-export default function Scorecard({ eras, window }: { eras: Era[] | undefined; window: number | undefined }) {
+export default function Scorecard({ eras, atMarket }: { eras: Era[] | undefined; window?: number; atMarket?: boolean }) {
   const rows = [...(eras ?? [])].map((e, i) => ({ ...e, i })).reverse();
   const per10k = (e: Era) => (e.volume === 0n ? undefined : (usdc(e.markout) / usdc(e.volume)) * 10_000);
   const scale = Math.max(1, ...rows.map((e) => Math.abs(per10k(e) ?? 0)));
   return (
     <section className="card">
       <div className="spread">
-        <h2>LP markout by policy period</h2>
-        <span className="hint">Recorded on-chain by the hook</span>
+        <h2>LP results by fee rule</h2>
+        <span className="hint">Recorded on-chain</span>
       </div>
       <p className="sub">
-        LP markout for each policy period: what liquidity providers gained or lost on the swaps that policy priced, fees included, valued at the
-        pool price at least {window ? `${window / 60} minutes` : "one window"} later. Negative means LPs traded against better-informed flow.
-      </p>
-      <p className="hint">
-        Each period faces its own market. The record does not control for volatility, trend or liquidity entering and leaving, so compare periods
-        of similar conditions, and use the replay above to compare fees on identical flow.
+        What LPs made or lost while each rule was active, fees included, at the {atMarket ? "Chainlink price" : "pool price"}. Each period had its own
+        market, so compare with care.
       </p>
       {rows.length === 0 ? (
         <div className="empty">Loading…</div>
@@ -37,7 +33,7 @@ export default function Scorecard({ eras, window }: { eras: Era[] | undefined; w
                 <th>Started</th>
                 <th>Swaps</th>
                 <th>Volume</th>
-                <th>LP markout</th>
+                <th>LP profit / loss</th>
                 <th>Per $10k volume</th>
               </tr>
             </thead>
@@ -78,9 +74,6 @@ export default function Scorecard({ eras, window }: { eras: Era[] | undefined; w
           </table>
         </div>
       )}
-      <p className="hint" style={{ marginBottom: 0 }}>
-        Measured at the pool level, not per LP position. Swaps are valued in windows, so the most recent minutes appear once their window has been marked.
-      </p>
     </section>
   );
 }

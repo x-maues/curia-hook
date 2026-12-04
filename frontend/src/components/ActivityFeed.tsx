@@ -30,22 +30,40 @@ function describe(e: Ev): { kind: string; cls: string; text: string } | undefine
     case "PolicyFailed":
       return { kind: "fallback", cls: "k-drop", text: "Policy call failed; swap charged the fallback fee" };
     case "Marked":
-      return { kind: "marked", cls: "k-follow", text: `Markout recorded for period #${a.era}: ${fmtUsd(usdc(a.markout as bigint), 4)}` };
+      return undefined; // bookkeeping: shown in the standing card, not the feed
+    case "EpochScored": {
+      const o = Number(a.outcome);
+      return {
+        kind: "scored",
+        cls: o === 1 ? "k-exit" : o === 2 ? "k-drop" : "k-queue",
+        text: `Period scored: ${["did not count", "good", "loss"][o]} · LPs ${fmtUsd(usdc(a.markout as bigint), 4)} on ${fmtUsd(usdc(a.volume as bigint), 2)} of trading`,
+      };
+    }
+    case "SeatOpened":
+      return { kind: "seat", cls: "k-drop", text: "The curator's seat is open: anyone can take over" };
+    case "SeatClaimed":
+      return { kind: "seat", cls: "k-exit", text: `New curator ${String(a.to).slice(0, 6)}…${String(a.to).slice(-4)} took the seat` };
+    case "TierChanged":
+      return {
+        kind: "step",
+        cls: "k-exit",
+        text: `Curator now ${["on probation", "established", "on the creator's limits"][Number(a.tier)]}: ${pips(Number(a.minFee))}–${pips(Number(a.maxFee))}`,
+      };
     default:
       return undefined;
   }
 }
 
-export default function ActivityFeed({ events, live }: { events: Ev[]; live: boolean }) {
+export default function ActivityFeed({ events, live, limit = 12 }: { events: Ev[]; live: boolean; limit?: number }) {
   const items = events
     .map((e) => ({ e, d: describe(e) }))
     .filter((x) => x.d)
     .reverse()
-    .slice(0, 60);
+    .slice(0, limit);
   return (
     <section className="card">
       <div className="spread">
-        <h2>Activity</h2>
+        <h2>Latest activity</h2>
         <span className={`pill ${live ? "ok" : "neutral"}`}>{live ? "Live" : "Syncing"}</span>
       </div>
       {items.length === 0 ? (

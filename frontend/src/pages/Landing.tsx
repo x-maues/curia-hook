@@ -1,12 +1,13 @@
 import { useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import FeeGate from "../components/FeeGate";
-import MomentumPlayground from "../components/MomentumPlayground";
-import { ADDR, DOCS, policyName } from "../lib/config";
+import GapPlayground from "../components/GapPlayground";
+import { gapBps } from "../lib/gap";
+import { DOCS, policyName } from "../lib/config";
 import { fmtUsd } from "../lib/format";
 import { pips, usdc } from "../lib/math";
-import { swapContexts, useHistory, useNow, usePool } from "../lib/hooks";
-import { DEPLOYED_MOMENTUM, liveMomentum } from "../lib/momentum";
+import { swapContexts, useHistory, usePool } from "../lib/hooks";
+import { DEMO_PATH } from "../lib/pool";
 
 /** Fade sections in as they scroll into view. */
 function useReveal() {
@@ -21,25 +22,17 @@ function useReveal() {
   }, []);
 }
 
-const POLICY_SNIPPET = `function getFee(
-    SwapContext calldata ctx, // tick, price, liquidity,
-                              // direction, amount, time
-    bytes32 state             // yours, kept by the hook
-) external view
-  returns (uint24 fee, bytes32 newState);`;
+const STEP = ["Probation", "Established", "Creator's limits"];
 
 export default function Landing() {
   const pool = usePool();
-  const now = useNow();
   const { events } = useHistory();
   useReveal();
   const era = pool.eras?.[pool.eras.length - 1];
   const swaps = useMemo(() => swapContexts(events), [events]);
   const recent = swaps.slice(-14).reverse();
-  const live =
-    pool.policy?.toLowerCase() === ADDR.momentumPolicy.toLowerCase()
-      ? liveMomentum(pool.policyState, pool.tick, now, DEPLOYED_MOMENTUM.halfLife)
-      : undefined;
+  const liveGap = pool.market && pool.price ? gapBps(pool.market.price, pool.price) : undefined;
+  const sameFee = pool.buyFee !== undefined && pool.buyFee === pool.sellFee;
   return (
     <main className="page">
       <section className="hero">
@@ -49,19 +42,14 @@ export default function Landing() {
             <span>Curate the fee.</span>
             <span className="follow">Not the funds.</span>
           </h1>
-          <p>
-            Most of managing liquidity needs custody. Pricing does not. Curia lets the owners of a pool's liquidity set how its swaps are priced:
-            protocols, DAOs and token issuers. Changes are announced in
-            advance and held to limits fixed at creation. The hook that applies them <strong>cannot move a token</strong>, and every policy's results
-            are recorded on-chain.
-          </p>
+          <p>Hand your pool's pricing to a curator. They can never touch the liquidity, and they lose power if LPs lose money.</p>
           <div className="row">
-            <Link to="/app" className="btn primary">
+            <Link to={DEMO_PATH} className="btn primary">
               Open app
             </Link>
-            <a className="btn" href={DOCS.readme} target="_blank" rel="noreferrer">
-              Read the docs
-            </a>
+            <Link to="/research" className="btn">
+              See the research
+            </Link>
           </div>
         </div>
         <div className="hero-stage">
@@ -76,27 +64,25 @@ export default function Landing() {
           <div>
             <span className="label">
               <span className="live-dot" />
-              Live · WETH / USDC
+              Live pool · WETH / USDC
             </span>
             <span className="value">{fmtUsd(pool.price)}</span>
           </div>
           <div>
-            <span className="label">Active policy</span>
+            <span className="label">Fee rule</span>
             <span className="value">{policyName(pool.policy)}</span>
           </div>
           <div>
-            <span className="label">Fee now · buy / sell</span>
-            <span className="value">
-              {pips(pool.buyFee)} / {pips(pool.sellFee)}
-            </span>
+            <span className="label">Fee now</span>
+            <span className="value">{sameFee ? pips(pool.buyFee) : `${pips(pool.buyFee)} / ${pips(pool.sellFee)}`}</span>
           </div>
           <div>
-            <span className="label">LP markout · current period</span>
-            <span className={`value ${era && era.markout < 0n ? "neg" : "pos"}`}>{era ? fmtUsd(usdc(era.markout), 4) : "—"}</span>
+            <span className="label">LPs earned</span>
+            <span className={`value ${era && era.markout < 0n ? "neg" : "pos"}`}>{era ? fmtUsd(usdc(era.markout), 2) : "—"}</span>
           </div>
           <div>
-            <span className="label">Swaps recorded</span>
-            <span className="value">{swaps.length}</span>
+            <span className="label">Curator's step</span>
+            <span className="value">{pool.standing ? STEP[pool.standing.tier] : "—"}</span>
           </div>
         </div>
         {recent.length > 0 && (
@@ -112,85 +98,33 @@ export default function Landing() {
         )}
       </section>
 
-      <section className="guarantees reveal">
-        <div>
-          <strong>No custody</strong>
-          <span>The hook has no permission to take or move tokens. That is fixed in its address, not promised in a policy.</span>
-        </div>
-        <div>
-          <strong>Advance notice</strong>
-          <span>Policy changes wait out a notice period set at creation, up to 30 days. Only raising the fee floor is immediate.</span>
-        </div>
-        <div>
-          <strong>A public record</strong>
-          <span>Each policy's LP markout, volume and swap count are written by the hook on every swap.</span>
-        </div>
-      </section>
-
-      <section className="block reveal">
-        <div className="block-head">
-          <h2>
-            One fee, <em>three kinds of flow.</em>
-          </h2>
-          <p>
-            A year of Uniswap v4 ETH/USDC on Ethereum, every swap valued an hour later from the LPs' side. Most trades are profitable to provide
-            liquidity against. One kind is not, and a flat fee charges it the same as the rest.
-          </p>
-        </div>
-        <div className="grid grid-3">
-          <div className="card stat-card">
-            <div className="big bad">−9.28</div>
-            <p>USD per $10k to LPs on swaps that continue the last price move.</p>
-          </div>
-          <div className="card stat-card">
-            <div className="big accent">+0.59</div>
-            <p>USD per $10k to LPs on small trades.</p>
-          </div>
-          <div className="card stat-card">
-            <div className="big accent">+1.27</div>
-            <p>USD per $10k to LPs on trades that reverse the move.</p>
-          </div>
-        </div>
-        <p className="footnote">
-          633,142 swaps, Uniswap v4 ETH/USDC 0.05%.{" "}
-          <a href={DOCS.research} target="_blank" rel="noreferrer">
-            Methodology and data
-          </a>
-          .
-        </p>
-      </section>
-
       <section className="block reveal">
         <div className="block-head">
           <h2>
             How it <em>works.</em>
           </h2>
-          <p>Three roles. Each can do less than the one before it, and none can touch liquidity.</p>
+          <p>Nobody in this chain can touch the liquidity.</p>
         </div>
         <div className="timeline">
           <div className="card">
-            <span className="tick">01 · Create</span>
-            <h3>Fix the limits</h3>
-            <p>
-              The pool's creator sets the fee range, a fallback fee, the notice period and the measurement window. They are permanent. A pool cannot
-              use the hook without them.
-            </p>
+            <span className="tick">01 · Creator</span>
+            <h3>Sets the limits</h3>
+            <p>The lowest and highest fee allowed. Fixed forever.</p>
           </div>
           <div className="card">
-            <span className="tick">02 · Curate</span>
-            <h3>Choose the policy</h3>
-            <p>
-              The curator schedules any policy contract and a fee floor. After the notice period, anyone can execute the change. Curation can be
-              handed over, or renounced to freeze the pool.
-            </p>
+            <span className="tick">02 · Curator</span>
+            <h3>Picks the pricing</h3>
+            <p>Chooses the fee rule. Every change is announced first.</p>
           </div>
           <div className="card">
-            <span className="tick">03 · Measure</span>
-            <h3>Price and record</h3>
-            <p>
-              On every swap the hook calls the policy with a fixed gas budget, holds its answer to the limits, and records the LPs' result against
-              the policy that set the price.
-            </p>
+            <span className="tick">03 · Every swap</span>
+            <h3>Priced automatically</h3>
+            <p>The rule sets each fee, always inside the limits.</p>
+          </div>
+          <div className="card">
+            <span className="tick">04 · Every few minutes</span>
+            <h3>The curator is judged</h3>
+            <p>LPs made money: more freedom. LPs lost: less. Keep losing, and anyone can take the seat.</p>
           </div>
         </div>
       </section>
@@ -198,108 +132,107 @@ export default function Landing() {
       <section className="block reveal">
         <div className="block-head">
           <h2>
-            Move the price. <em>Watch the fee.</em>
+            Charge the arbitrage. <em>Not your users.</em>
           </h2>
-          <p>
-            The policy live on this pool, run in your browser with the same formula as the contract. Drag the price away from where it has been
-            and see what each direction pays. The marker shows where the pool is right now.
-          </p>
+          <p>When the pool lags the market, the trader closing the gap pays half of it on top: enough that arbitrage still fixes the price. Everyone else pays the normal fee. Drag to try it.</p>
         </div>
         <div className="card">
-          <MomentumPlayground live={live} floor={pool.floor ?? 100} max={pool.maxFee ?? 10_000} />
+          <GapPlayground floor={pool.floor ?? 100} max={pool.maxFee ?? 10_000} railsMax={pool.rails?.maxFee} live={liveGap} />
         </div>
-        <p className="footnote">
-          <Link to="/policies">All policies, and how to write one</Link>
-        </p>
       </section>
 
       <section className="block reveal">
         <div className="block-head">
           <h2>
-            Built for pools <em>that are the market.</em>
+            Who it's <em>for.</em>
           </h2>
-          <p>
-            Where a cheaper pool for the same pair sits next door, ordinary flow routes there and a flat fee is right. Where the pool is the venue,
-            fee premiums recovered LP losses in our backtests. Those pools usually belong to the people who would curate them, and Curia gives
-            them a managed fee without writing a hook or asking their LPs to trust an admin key.
-          </p>
+          <p>Vaults decide where liquidity sits. Curia decides what it charges. The two stack.</p>
         </div>
-        <div className="grid audiences">
-          <div className="card">
-            <span className="tick">Protocols and DAOs</span>
-            <h3>Protect protocol-owned liquidity</h3>
-            <p>Price your own pool without writing, auditing and maintaining a hook. Your liquidity, your policy, your record.</p>
+        <div className="grid personas">
+          <div className="card persona">
+            <span className="tick">Pool creators</span>
+            <h3>Smart fees without writing a hook</h3>
+            <p>Protocols, DAOs and token teams set the limits once and hand pricing to a curator.</p>
+            <Link to="/pools/new" className="btn small">
+              Launch a pool
+            </Link>
           </div>
-          <div className="card">
-            <span className="tick">Token issuers</span>
-            <h3>Run your token's main pool</h3>
-            <p>Charge the flow that costs your LPs, keep ordinary trades cheap, and show holders the results on-chain.</p>
+          <div className="card persona">
+            <span className="tick">Curators</span>
+            <h3>Run a pool's pricing</h3>
+            <p>Price well and you earn a wider range. Price badly and you lose it.</p>
+            <Link to={`${DEMO_PATH}/curate`} className="btn small">
+              Open curator view
+            </Link>
           </div>
-          <div className="card">
+          <div className="card persona">
             <span className="tick">Liquidity providers</span>
-            <h3>Know what you are joining</h3>
-            <p>
-              See the limits, the curator and every scheduled change before it applies, with a replay of what it would have charged. Withdrawals
-              never depend on the policy.
-            </p>
+            <h3>Know the rules before you deposit</h3>
+            <p>Who sets the fee, what they can charge, and every change before it happens.</p>
+            <Link to={DEMO_PATH} className="btn small">
+              See the rules
+            </Link>
           </div>
-          <div className="card">
-            <span className="tick">Policy developers</span>
-            <h3>One function</h3>
-            <pre className="code">{POLICY_SNIPPET}</pre>
-            <p>
-              Called with a 50k gas budget. Any revert or bad answer means the fallback fee.{" "}
-              <a href={DOCS.policyInterface} target="_blank" rel="noreferrer">
-                Interface
-              </a>
-            </p>
+          <div className="card persona">
+            <span className="tick">Developers</span>
+            <h3>Write a fee rule</h3>
+            <p>One function, no permission needed. Any curator can switch to it.</p>
+            <Link to="/fee-rules" className="btn small">
+              Browse fee rules
+            </Link>
           </div>
         </div>
-        <p className="footnote">
-          Backtests on the same year of ETH/USDC, with and without a competing pool.{" "}
-          <a href={DOCS.research} target="_blank" rel="noreferrer">
-            Findings 6, 10, 16 and 17
-          </a>
-          .
-        </p>
       </section>
 
       <section className="block reveal">
         <div className="block-head">
           <h2>
-            Security <em>by construction.</em>
+            Safe <em>by design.</em>
           </h2>
-          <p>What a hostile curator, policy or trader can do, each covered by tests and a stateful invariant suite.</p>
+          <p>Every attack we could think of is a test, run against the live contracts too.</p>
         </div>
-        <div className="threats">
-          <div className="card threat">
-            <div className="who">Curator</div>
-            <h3>Raises fees to tax exits</h3>
-            <div className="result">Held to the fee limits, and visible for the whole notice period</div>
+        <div className="guarantees">
+          <div>
+            <strong>No custody</strong>
+            <span>The contract can't move anyone's tokens.</span>
           </div>
-          <div className="card threat">
-            <div className="who">Policy</div>
-            <h3>Reverts, burns gas or returns garbage</h3>
-            <div className="result">The swap pays the fallback fee and completes. Liquidity changes never call the policy</div>
+          <div>
+            <strong>No surprises</strong>
+            <span>Every change is announced before it happens.</span>
           </div>
-          <div className="card threat">
-            <div className="who">Trader</div>
-            <h3>Sends too little gas to force the fallback</h3>
-            <div className="result">The hook rejects the swap instead</div>
+          <div>
+            <strong>Fails safe</strong>
+            <span>A broken fee rule never stops a swap.</span>
+          </div>
+          <div>
+            <strong>Accountable</strong>
+            <span>Lose LPs money and you lose power, then the seat. No vote needed.</span>
           </div>
         </div>
         <p className="footnote">
-          Hook permissions: beforeInitialize, beforeSwap, afterSwap. Every attack above is also run against the live deployment on a fork. Unaudited;
-          deployed on testnet only.
+          <Link to="/research">How we tested it</Link> · <a href={DOCS.readme} target="_blank" rel="noreferrer">Docs</a> · Unaudited, on a test
+          network.
         </p>
+      </section>
+
+      <section className="block reveal">
+        <div className="research-teaser card">
+          <div>
+            <span className="tick">Research</span>
+            <h3>Built on a year of real Uniswap trades</h3>
+            <p>In our backtest, this pricing recovered 40% of what LPs lost to arbitrage, even with a cheaper pool next door.</p>
+          </div>
+          <Link to="/research" className="btn">
+            Read the research
+          </Link>
+        </div>
       </section>
 
       <section className="cta reveal">
         <h2>See it on a live pool.</h2>
-        <Link to="/app" className="btn primary">
+        <Link to={DEMO_PATH} className="btn primary">
           Open app
         </Link>
-        <p className="footnote">WETH / USDC on Unichain Sepolia.</p>
       </section>
     </main>
   );

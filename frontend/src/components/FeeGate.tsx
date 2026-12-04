@@ -1,19 +1,17 @@
 import { useEffect, useRef } from "react";
-import { DEPLOYED_MOMENTUM, clamp, decayedAnchor, feeFor, type MomentumParams } from "../lib/momentum";
+import { DEPLOYED_GAP, gapFee, type GapParams } from "../lib/gap";
 
 /**
- * The hero: a running simulation of the deployed Momentum policy. Swaps stream through the hook; each one is priced by
- * the same formula the contract runs, against an anchor that trails the price. Calm two-way flow pays the base fee;
- * a run in one direction pays more the further it pushes; trades back against it pay less.
+ * The hero: an illustration of the oracle-gap policy. The market (Chainlink) moves; the pool lags behind it. Ordinary
+ * swaps pay the base fee. A swap that closes the gap between pool and market pays a share of it, computed with the same
+ * formula as the deployed contract (lib/gap.ts).
  */
-type Chip = { buy: boolean; fee: number; x: number; y: number; v: number; born: number; paid: boolean };
-type Pt = { t: number; tick: number; anchor: number };
+type Chip = { buy: boolean; fee: number; arb: boolean; x: number; y: number; v: number; born: number; paid: boolean };
+type Pt = { t: number; pool: number; market: number };
 
-const FLOOR = 100;
-const MAX = 10_000;
-const SPEED = 9; // simulated seconds per real second, so the 120 s half-life is visible
+const SPEED = 9;
 
-export default function FeeGate({ params = DEPLOYED_MOMENTUM }: { params?: MomentumParams }) {
+export default function FeeGate({ params = DEPLOYED_GAP }: { params?: GapParams }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -35,49 +33,36 @@ export default function FeeGate({ params = DEPLOYED_MOMENTUM }: { params?: Momen
     const ro = new ResizeObserver(fit);
     ro.observe(canvas);
 
-    // --- simulation state -------------------------------------------------------------------------------------
+    // --- simulation -------------------------------------------------------------------------------------------
     let t = 0;
-    let tick = 0;
-    let anchor = 0;
-    let at = 0;
-    let trend = 0; // −1, 0, +1
-    let trendUntil = 0;
+    let market = 1600;
+    let pool = 1600;
     let nextSwap = 0;
-    let lpFees = 0;
+    let nextMove = 0;
     let laneN = 0;
-    let volume = 0;
     const path: Pt[] = [];
     const chips: Chip[] = [];
+    const gapNow = () => (market / pool - 1) * 1e4;
+
+    const moveMarket = () => {
+      // calm drift, with an occasional jump the pool hasn't caught up with yet
+      const jump = Math.random() < 0.3 ? (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random() * 0.8) : (Math.random() - 0.5) * 0.25;
+      market *= 1 + jump / 100;
+    };
 
     const swap = () => {
-      if (t > trendUntil) {
-        trend = Math.random() < 0.45 ? 0 : Math.random() < 0.5 ? 1 : -1;
-        trendUntil = t + (trend ? 40 + Math.random() * 50 : 30 + Math.random() * 40);
-      }
-      const buy = trend ? Math.random() < 0.78 === trend > 0 : Math.random() < 0.5;
-      const a = decayedAnchor(anchor, at, tick, params.halfLife, Math.floor(t));
-      const fee = clamp(feeFor(params, tick - a, !buy), FLOOR, MAX);
-      const move = Math.round((trend ? 9 + Math.random() * 18 : 2 + Math.random() * 8) * (buy ? 1 : -1));
-      anchor = a;
-      at = Math.floor(t);
-      tick += move;
-      const size = 1 + Math.random() * 2;
-      volume += size;
-      lpFees += (size * fee) / 1e6;
+      const g = gapNow();
+      const arb = Math.abs(g) >= params.deadBps && Math.random() < 0.55;
+      const buy = arb ? g > 0 : Math.random() < 0.5;
+      const fee = gapFee(params, g, buy);
+      if (arb) pool += (market - pool) * (0.7 + Math.random() * 0.25);
+      else pool *= 1 + ((buy ? 1 : -1) * (0.02 + Math.random() * 0.06)) / 100;
       laneN = (laneN + 1) % 3;
-      const lane = (buy ? 0.57 : 0.76) + laneN * 0.065;
-      chips.push({ buy, fee, x: -60, y: h * lane, v: 85 + Math.random() * 20, born: t, paid: false });
+      chips.push({ buy, fee, arb, x: -60, y: h * (0.6 + laneN * 0.1), v: 85 + Math.random() * 20, born: t, paid: false });
     };
 
     // --- drawing ----------------------------------------------------------------------------------------------
-    const feeColor = (fee: number) => {
-      if (fee < params.baseFee) return [110, 242, 196]; // mint: discount
-      if (fee === params.baseFee) return [182, 163, 255]; // violet: base
-      const k = Math.min(1, (fee - params.baseFee) / params.maxPremium);
-      return [255, Math.round(196 - k * 74), Math.round(107 + k * 47)]; // amber → rose
-    };
     const rgba = (c: number[], a: number) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-
     const roundRect = (x: number, y: number, ww: number, hh: number, r: number) => {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
@@ -91,89 +76,81 @@ export default function FeeGate({ params = DEPLOYED_MOMENTUM }: { params?: Momen
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
       const gateX = w * 0.56;
-
-      // price vs anchor
       const top = 18;
       const chartH = h * 0.38;
-      const span = 240; // simulated seconds shown
+      const span = 240;
       const pts = path.filter((p) => p.t > t - span);
       if (pts.length > 1) {
-        const lo = Math.min(...pts.map((p) => Math.min(p.tick, p.anchor))) - 10;
-        const hi = Math.max(...pts.map((p) => Math.max(p.tick, p.anchor))) + 10;
+        const lo = Math.min(...pts.map((p) => Math.min(p.pool, p.market))) * 0.998;
+        const hi = Math.max(...pts.map((p) => Math.max(p.pool, p.market))) * 1.002;
         const X = (tt: number) => ((tt - (t - span)) / span) * w;
-        const Y = (k: number) => top + chartH - ((k - lo) / (hi - lo)) * chartH;
-        // the gap between price and anchor is the momentum the policy prices
+        const Y = (v: number) => top + 8 + chartH - ((v - lo) / (hi - lo)) * chartH;
+        // the gap
         ctx.beginPath();
-        pts.forEach((p, i) => (i ? ctx.lineTo(X(p.t), Y(p.tick)) : ctx.moveTo(X(p.t), Y(p.tick))));
-        for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(X(pts[i].t), Y(pts[i].anchor));
+        pts.forEach((p, i) => (i ? ctx.lineTo(X(p.t), Y(p.pool)) : ctx.moveTo(X(p.t), Y(p.pool))));
+        for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(X(pts[i].t), Y(pts[i].market));
         ctx.closePath();
-        ctx.fillStyle = "rgba(255,196,107,0.10)";
+        ctx.fillStyle = "rgba(255,196,107,0.12)";
         ctx.fill();
-
+        // market
         ctx.setLineDash([4, 5]);
-        ctx.strokeStyle = "rgba(182,163,255,0.75)";
+        ctx.strokeStyle = "rgba(182,163,255,0.8)";
         ctx.lineWidth = 1.4;
         ctx.beginPath();
-        pts.forEach((p, i) => (i ? ctx.lineTo(X(p.t), Y(p.anchor)) : ctx.moveTo(X(p.t), Y(p.anchor))));
+        pts.forEach((p, i) => (i ? ctx.lineTo(X(p.t), Y(p.market)) : ctx.moveTo(X(p.t), Y(p.market))));
         ctx.stroke();
         ctx.setLineDash([]);
-
+        // pool
         ctx.strokeStyle = "rgba(255,255,255,0.92)";
         ctx.lineWidth = 1.8;
         ctx.beginPath();
-        pts.forEach((p, i) => (i ? ctx.lineTo(X(p.t), Y(p.tick)) : ctx.moveTo(X(p.t), Y(p.tick))));
+        pts.forEach((p, i) => (i ? ctx.lineTo(X(p.t), Y(p.pool)) : ctx.moveTo(X(p.t), Y(p.pool))));
         ctx.stroke();
-
         const last = pts[pts.length - 1];
         ctx.fillStyle = "#fff";
         ctx.beginPath();
-        ctx.arc(X(last.t), Y(last.tick), 3.5, 0, Math.PI * 2);
+        ctx.arc(X(last.t), Y(last.pool), 3.5, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.font = "500 11px JetBrains Mono, monospace";
-        ctx.fillStyle = "rgba(255,255,255,0.75)";
-        ctx.fillText("price", 4, top + 4);
-        ctx.fillStyle = "rgba(182,163,255,0.85)";
-        ctx.fillText(w < 440 ? "- - anchor" : `- - anchor (half-life ${params.halfLife} s)`, 50, top + 4);
-        const m = last.tick - last.anchor;
-        ctx.fillStyle = Math.abs(m) >= params.threshold ? "rgba(255,196,107,0.95)" : "rgba(255,255,255,0.5)";
+        ctx.fillStyle = "rgba(255,255,255,0.8)";
+        ctx.fillText("pool price", 4, top + 4);
+        ctx.fillStyle = "rgba(182,163,255,0.9)";
+        ctx.fillText("- - market", 90, top + 4);
+        const g = (last.market / last.pool - 1) * 100;
+        ctx.fillStyle = Math.abs(g) * 100 >= params.deadBps ? "rgba(255,196,107,0.95)" : "rgba(255,255,255,0.5)";
         ctx.textAlign = "right";
-        ctx.fillText(`${w < 440 ? "" : "momentum "}${m > 0 ? "+" : ""}${m} ticks`, w - 4, top + 4);
+        ctx.fillText(`gap ${g > 0 ? "+" : ""}${g.toFixed(2)}%`, w - 4, top + 4);
         ctx.textAlign = "left";
       }
 
       // the gate
-      const g = ctx.createLinearGradient(gateX, h * 0.48, gateX, h * 0.92);
-      g.addColorStop(0, "rgba(139,108,255,0)");
-      g.addColorStop(0.5, "rgba(139,108,255,0.9)");
-      g.addColorStop(1, "rgba(139,108,255,0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(gateX - 1.5, h * 0.48, 3, h * 0.44);
-      ctx.shadowColor = "rgba(139,108,255,0.9)";
-      ctx.shadowBlur = 24;
-      ctx.fillRect(gateX - 1.5, h * 0.58, 3, h * 0.24);
-      ctx.shadowBlur = 0;
+      const gr = ctx.createLinearGradient(gateX, h * 0.5, gateX, h * 0.94);
+      gr.addColorStop(0, "rgba(139,108,255,0)");
+      gr.addColorStop(0.5, "rgba(139,108,255,0.9)");
+      gr.addColorStop(1, "rgba(139,108,255,0)");
+      ctx.fillStyle = gr;
+      ctx.fillRect(gateX - 1.5, h * 0.5, 3, h * 0.44);
       ctx.font = "600 10px Inter, sans-serif";
       ctx.fillStyle = "rgba(182,163,255,0.9)";
       ctx.textAlign = "center";
-      ctx.fillText("CURIA HOOK", gateX, h * 0.5);
+      ctx.fillText("CURIA", gateX, h * 0.53);
       ctx.fillStyle = "rgba(255,255,255,0.35)";
-      ctx.fillText("SWAPS IN", w * 0.16, h * 0.5);
-      ctx.fillText("PRICED · TO LPs", w * 0.82, h * 0.5);
+      ctx.fillText("SWAPS", w * 0.16, h * 0.53);
+      ctx.fillText("FEE CHARGED", w * 0.82, h * 0.53);
       ctx.textAlign = "left";
 
-      // chips
       for (const c of chips) {
         const paid = c.x > gateX;
-        const col = paid ? feeColor(c.fee) : [255, 255, 255];
-        const label = paid ? `${c.buy ? "BUY" : "SELL"} ${(c.fee / 1e4).toFixed(2)}%` : c.buy ? "BUY" : "SELL";
+        const col = !paid ? [255, 255, 255] : c.fee > params.baseFee ? [255, 196, 107] : [182, 163, 255];
+        const label = paid ? `${c.arb ? "ARB" : c.buy ? "BUY" : "SELL"} ${(c.fee / 1e4).toFixed(2)}%` : c.buy ? "BUY" : "SELL";
         ctx.font = "600 10.5px JetBrains Mono, monospace";
         const tw = ctx.measureText(label).width + 16;
         const fade = Math.min(1, (w - c.x) / 80);
         roundRect(c.x - tw / 2, c.y - 10, tw, 20, 10);
         ctx.fillStyle = rgba(col, paid ? 0.16 * fade : 0.06);
         ctx.fill();
-        ctx.strokeStyle = rgba(col, (paid ? 0.7 : 0.25) * fade);
+        ctx.strokeStyle = rgba(col, (paid ? 0.75 : 0.25) * fade);
         ctx.lineWidth = 1;
         ctx.stroke();
         ctx.fillStyle = rgba(col, (paid ? 1 : 0.6) * fade);
@@ -190,54 +167,48 @@ export default function FeeGate({ params = DEPLOYED_MOMENTUM }: { params?: Momen
         }
       }
 
-      // footer: what the LPs earned in the simulation
       ctx.font = "500 11px JetBrains Mono, monospace";
       ctx.fillStyle = "rgba(255,255,255,0.45)";
-      ctx.fillText(`avg fee ${volume ? ((lpFees / volume) * 100).toFixed(3) : "0.300"}%`, 4, h - 8);
-      ctx.textAlign = "right";
-      ctx.fillText(w < 440 ? "simulation" : "simulated with the deployed policy's formula", w - 4, h - 8);
-      ctx.textAlign = "left";
+      ctx.fillText(w < 440 ? "arbitrage pays more" : "arbitrage pays more · everyone else pays the normal fee", 4, h - 8);
+    };
+
+    const step = (dt: number) => {
+      t += dt;
+      if (t >= nextMove) {
+        moveMarket();
+        nextMove = t + 14 + Math.random() * 16;
+      }
+      if (t >= nextSwap) {
+        swap();
+        nextSwap = t + 3 + Math.random() * 3;
+      }
+      if (!path.length || t - path[path.length - 1].t > 0.8) path.push({ t, pool, market });
+      while (path.length && path[0].t < t - 300) path.shift();
     };
 
     let raf = 0;
-    let last = performance.now();
+    let lastNow = performance.now();
     const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      t += dt * SPEED;
-      if (t >= nextSwap) {
-        swap();
-        nextSwap = t + (trend ? 2.6 : 3.4) + Math.random() * 2.4;
-      }
-      const a = decayedAnchor(anchor, at, tick, params.halfLife, Math.floor(t));
-      if (!path.length || t - path[path.length - 1].t > 0.8) path.push({ t, tick, anchor: a });
-      while (path.length && path[0].t < t - 300) path.shift();
+      const dt = Math.min(0.05, (now - lastNow) / 1000);
+      lastNow = now;
+      step(dt * SPEED);
       for (const c of chips) c.x += c.v * dt;
       while (chips.length && chips[0].x > w + 80) chips.shift();
       draw();
       raf = requestAnimationFrame(frame);
     };
     // Warm up, so the first frame already shows a few minutes of market and swaps in flight.
-    for (; t < 260; t += 0.5) {
-      if (t >= nextSwap) {
-        swap();
-        nextSwap = t + (trend ? 2.6 : 3.4) + Math.random() * 2.4;
-      }
-      path.push({ t, tick, anchor: decayedAnchor(anchor, at, tick, params.halfLife, Math.floor(t)) });
-    }
+    while (t < 260) step(0.5);
     for (const c of chips) c.x = -60 + (c.v * (t - c.born)) / SPEED;
     while (chips.length && chips[0].x > w + 80) chips.shift();
     for (const c of chips) c.paid = c.x > w * 0.56;
-    if (reduced) {
-      draw();
-    } else {
-      raf = requestAnimationFrame(frame);
-    }
+    if (reduced) draw();
+    else raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
   }, [params]);
 
-  return <canvas ref={ref} className="fee-gate" aria-label="Simulation: swaps priced by the Momentum policy as the price moves" />;
+  return <canvas ref={ref} className="fee-gate" aria-label="Illustration: swaps closing the gap to the market pay more" />;
 }

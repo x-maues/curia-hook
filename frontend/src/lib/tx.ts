@@ -8,10 +8,10 @@ const EXPLAIN: Record<string, string> = {
   NotCurator: "Only this pool's curator can do that.",
   TooEarly: "The timelock has not run out yet. LPs get the full delay to see the change coming.",
   NothingQueued: "There is nothing queued to execute or cancel.",
-  InvalidFloor: "The floor has to stay inside the pool's rails, and raiseFloor can only raise it.",
+  InvalidFloor: "The floor has to stay inside the curator's current range, which widens as they earn authority. raiseFloor can only raise it.",
   InvalidPolicy: "That address has no contract code.",
   UnknownPool: "This pool was not created through Curia.",
-  InsufficientGas: "Not enough gas was forwarded for the fee policy to run. Raise the gas limit.",
+  InsufficientGas: "Not enough gas was forwarded for the fee policy or the price feed to run. Raise the gas limit.",
 };
 
 export function explain(e: unknown): string {

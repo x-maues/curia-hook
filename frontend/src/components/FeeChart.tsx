@@ -45,9 +45,9 @@ export default function FeeChart({ events, eras, maxFee, floor }: { events: Ev[]
     <section className="card">
       <div className="spread">
         <h2>Fees charged</h2>
-        <span className="hint">{swaps.length} swaps · from Swap events</span>
+        <span className="hint">{swaps.length} swaps</span>
       </div>
-      <p className="sub">Every swap in this pool and the fee it paid, in order. Shaded bands are policy periods.</p>
+      <p className="sub">Every swap and the fee it paid. Each shaded band is a different fee rule.</p>
       {swaps.length === 0 ? (
         <div className="empty">No swaps yet.</div>
       ) : (

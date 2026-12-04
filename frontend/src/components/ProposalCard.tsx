@@ -2,11 +2,12 @@ import { useMemo, useState } from "react";
 import { useReadContract } from "wagmi";
 import { isAddress, type Address } from "viem";
 import { lensAbi, curiaAbi } from "../lib/abis";
-import { ADDR, KNOWN_POLICIES, POOL_KEY, policyName } from "../lib/config";
+import { ADDR, KNOWN_POLICIES, policyName } from "../lib/config";
 import { addrUrl, fmtNum, fmtUsd, txUrl } from "../lib/format";
 import { pips, priceFromSqrtX96, usdc, weth } from "../lib/math";
 import { swapContexts, useNow, type Ev, type usePool } from "../lib/hooks";
 import { useTx } from "../lib/tx";
+import { Link } from "react-router-dom";
 
 const N = 40;
 
@@ -21,10 +22,10 @@ const countdown = (s: number) => {
  * The pending change, and the backtest LPs get while it waits: the candidate policy's deployed bytecode replayed over
  * the pool's recent swaps through PolicyLens, the same call path and clamping the hook uses.
  */
-export default function ProposalCard({ pool, events }: { pool: ReturnType<typeof usePool>; events: Ev[] }) {
+export default function ProposalCard({ pool, events, compareOnly = false }: { pool: ReturnType<typeof usePool>; events: Ev[]; compareOnly?: boolean }) {
   const now = useNow();
   const tx = useTx();
-  const p = pool.proposal;
+  const p = compareOnly ? undefined : pool.proposal;
   const [pick, setPick] = useState<string>("");
   // With nothing queued, default to a shipped policy that is not the live one, so the comparison says something.
   const other = Object.keys(KNOWN_POLICIES).find((a) => a !== pool.policy?.toLowerCase()) ?? ADDR.momentumPolicy;
@@ -54,21 +55,21 @@ export default function ProposalCard({ pool, events }: { pool: ReturnType<typeof
 
   const due = p ? now >= p.eta : false;
   const execute = () =>
-    tx.run([{ label: "Execute the proposal", send: () => tx.writeContractAsync({ address: ADDR.hook, abi: curiaAbi, functionName: "activate", args: [POOL_KEY] }) }]).then(() => pool.refetch());
+    tx.run([{ label: "Execute the proposal", send: () => tx.writeContractAsync({ address: ADDR.hook, abi: curiaAbi, functionName: "activate", args: [pool.key] }) }]).then(() => pool.refetch());
 
   return (
     <section className="card">
       <div className="spread">
-        <h2>{p ? "Scheduled policy change" : "Compare policies"}</h2>
-        {p && <span className={`pill ${due ? "ok" : "warn"}`}>{due ? "Ready to execute" : `Executes in ${countdown(p.eta - now)}`}</span>}
+        <h2>{p ? "Scheduled change" : "Compare fee rules"}</h2>
+        {p && <span className={`pill ${due ? "ok" : "warn"}`}>{due ? "Ready: anyone can apply it" : `Takes effect in ${countdown(p.eta - now)}`}</span>}
       </div>
       {p ? (
         <p className="sub">
-          <strong>{policyName(p.policy)}</strong> with a {pips(p.floor)} fee floor, proposed by the curator. It takes effect after the notice period,
-          when anyone executes it. Below: what it would have charged on this pool's recent swaps.
+          The curator is switching to <strong>{policyName(p.policy)}</strong> (minimum fee {pips(p.floor)}). Below: what it would have charged on
+          recent swaps.
         </p>
       ) : (
-        <p className="sub">No change is scheduled. See what another policy would have charged on this pool's recent swaps.</p>
+        <p className="sub">What would another rule have charged on this pool's recent swaps?</p>
       )}
 
       {!p && (
@@ -86,12 +87,12 @@ export default function ProposalCard({ pool, events }: { pool: ReturnType<typeof
 
       <div className="compare">
         <div className="stat">
-          <span className="label">Charged · {policyName(pool.policy)}</span>
+          <span className="label">Paid · {policyName(pool.policy)}</span>
           <span className="value">{a ? pips(avg(a)) : "—"}</span>
           <span className="hint">average · {fmtUsd(revenue(a), 2)} to LPs</span>
         </div>
         <div className="stat">
-          <span className="label">Would charge · {policyName(candidate)}</span>
+          <span className="label">With {policyName(candidate)}</span>
           <span className="value" style={{ color: "var(--violet-2)" }}>
             {b ? pips(avg(b)) : proposed.isError ? "Fails" : "—"}
           </span>
@@ -106,8 +107,8 @@ export default function ProposalCard({ pool, events }: { pool: ReturnType<typeof
               <tr>
                 <th>Swap</th>
                 <th>Size</th>
-                <th>Charged</th>
-                <th>Would charge</th>
+                <th>Paid</th>
+                <th>With {policyName(candidate)}</th>
               </tr>
             </thead>
             <tbody>
@@ -134,13 +135,19 @@ export default function ProposalCard({ pool, events }: { pool: ReturnType<typeof
         </div>
       )}
       <p className="hint">
-        {ctxs.length ? `Last ${fmtNum(ctxs.length, 0)} swaps, replayed` : "No swaps yet to replay"} through{" "}
+        {ctxs.length ? `The last ${fmtNum(ctxs.length, 0)} swaps, replayed with the other rule's real contract` : "No swaps yet to replay"}{" "}
+        (
         <a href={addrUrl(ADDR.lens)} target="_blank" rel="noreferrer">
-          PolicyLens
+          replay contract
         </a>
-        : the candidate's deployed contract, called exactly as the hook calls it, starting from a fresh state. It shows fees on the same flow, not how
-        traders would have reacted to them.
+        ). Fees only: it can't know how traders would have reacted.
       </p>
+      {candidate.toLowerCase() === ADDR.gapPolicy.toLowerCase() && (
+        <p className="hint" style={{ color: "var(--amber)" }}>
+          Oracle gap needs the market price at the time of each swap, and Chainlink only gives today's, so this replay shows its normal fee only.
+          Try it live on the <Link to="/fee-rules">Fee rules</Link> page.
+        </p>
+      )}
 
       {p && (
         <>
