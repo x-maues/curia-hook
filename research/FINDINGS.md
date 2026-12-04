@@ -1,8 +1,5 @@
 # Research ledger: every premise tested for UHI11
 
-This file supersedes the conclusions in `README.md` in this folder. That README describes the first study. Its headline
-("top 10% of wallets earn 97%") was later shown to be mechanical by the placebo test below.
-
 All numbers come straight from chain logs (Tenderly public gateway for Ethereum, the official Robinhood Chain RPC), except
 #18, which also uses Binance's public ETH/USDC one-minute archive as the outside price. LP results are "markouts": the LP side's token flows from a swap, valued at the pool's own price
 some time later (1 hour unless stated). Negative means the flow was informed and LPs lost to it.
@@ -11,7 +8,7 @@ some time later (1 hour unless stated). Negative means the flow was informed and
 
 | # | Premise | Method (script) | Result | Verdict |
 |---|---|---|---|---|
-| 1 | LP skill is concentrated and persists, so copying top LPs pays (Faulo's original thesis) | `analyze.py`, `placebo.py` on a year of v4 ETH/USDC 0.05%, Ethereum (633k swaps, 2,836 positions) | Top-10% share of 96.2% under shuffled wallets (p = 0.13): concentration is mechanical. Within-wallet persistence: Spearman 0.26, p = 0.02, about +0.1% | ❌ |
+| 1 | LP skill is concentrated and persists, so copying top LPs pays (the first idea we tested) | `analyze.py`, `placebo.py` on a year of v4 ETH/USDC 0.05%, Ethereum (633k swaps, 2,836 positions) | Top-10% share of 96.2% under shuffled wallets (p = 0.13): concentration is mechanical. Within-wallet persistence: Spearman 0.26, p = 0.02, about +0.1% | ❌ |
 | 2 | LPs in tokenized stocks lose at market-session boundaries ("Opening Bell") | `rh/sessions.py`, SPY/USDG on Robinhood Chain, 53 days, $71M | LPs profit on weekends (+0.56 per $10k) and at the reopen (+0.88). They lose in regular hours (−1.05) and at the open (−1.68). Total about −$2k | ❌ |
 | 3 | Managers pay real money to rebalance, which in-pool counterflow could capture | `rebalances.py` | 4 in-pool rebalance swaps in a year, about $2 | ❌ |
 | 4 | Smarter placement or regime timing fixes LP losses | `regimes.py` | LPs lose in every trailing-volatility quintile. Skipping the worst fifth halves the loss but never makes LPing profitable | ❌ |
