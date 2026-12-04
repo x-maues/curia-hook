@@ -4,6 +4,7 @@ import { fmtUsd, txUrl } from "../lib/format";
 import { pips, usdc } from "../lib/math";
 import { useNow, type Ev, type Tier, type usePool } from "../lib/hooks";
 import { useTx } from "../lib/tx";
+import { useAccount } from "wagmi";
 
 export const STEPS = ["Probation", "Established", "Creator's limits"];
 const OUTCOME = ["Didn't count", "Good", "Loss"];
@@ -27,6 +28,7 @@ export const clock = (s: number) => {
 export default function AuthorityPanel({ pool, events }: { pool: ReturnType<typeof usePool>; events: Ev[] }) {
   const now = useNow();
   const tx = useTx();
+  const { address } = useAccount();
   const m = pool.mandate;
   const s = pool.standing;
   if (!m || !s || !pool.rails) {
@@ -146,9 +148,13 @@ export default function AuthorityPanel({ pool, events }: { pool: ReturnType<type
             <strong>The seat is open.</strong>
             <span>This curator lost money for LPs {s.strikes} times on Probation. Anyone can take over, starting on Probation.</span>
           </div>
-          <button className="btn primary" disabled={tx.busy} onClick={claim}>
-            Take over as curator
-          </button>
+          {address && pool.curator && address.toLowerCase() === pool.curator.toLowerCase() ? (
+            <span className="hint">You're the current curator. Switch to another wallet to take over.</span>
+          ) : (
+            <button className="btn primary" disabled={tx.busy} onClick={claim}>
+              Take over as curator
+            </button>
+          )}
         </div>
       ) : (
         m.seatAfter > 0 &&

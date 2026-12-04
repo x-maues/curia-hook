@@ -44,7 +44,7 @@ export default function Landing() {
           </h1>
           <p>Hand your pool's pricing to a curator. They can never touch the liquidity, and they lose power if LPs lose money.</p>
           <div className="row">
-            <Link to={DEMO_PATH} className="btn primary">
+            <Link to="/pools" className="btn primary">
               Open app
             </Link>
             <Link to="/research" className="btn">
@@ -146,13 +146,13 @@ export default function Landing() {
           <h2>
             Three approaches to <em>active liquidity.</em>
           </h2>
-          <p>Different jobs. Curia is the only one that makes pricing a delegated, accountable role.</p>
+          <p>Different jobs. Curia makes pricing a delegated, accountable role.</p>
         </div>
         <div className="grid grid-3 approaches">
           <div className="card">
             <span className="tick">Dynamic-fee hook</span>
-            <h3>A formula</h3>
-            <p>Changes the fee by a fixed formula, owned by whoever deployed it.</p>
+            <h3>Programmed pricing</h3>
+            <p>Code decides how the fee changes. Whoever deployed it decides the code.</p>
           </div>
           <div className="card">
             <span className="tick">Managed LP position</span>
@@ -246,7 +246,7 @@ export default function Landing() {
           <div>
             <span className="tick">Research</span>
             <h3>Built on a year of real Uniswap trades</h3>
-            <p>In our backtest, this pricing recovered 40% of what LPs lost to arbitrage, even with a cheaper pool next door.</p>
+            <p>In a backtest on a year of real trades, this pricing would have won back 40% of what LPs lost to arbitrage, even with a cheaper pool next door.</p>
           </div>
           <Link to="/research" className="btn">
             Read the research
@@ -256,7 +256,7 @@ export default function Landing() {
 
       <section className="cta reveal">
         <h2>See it on a live pool.</h2>
-        <Link to={DEMO_PATH} className="btn primary">
+        <Link to="/pools" className="btn primary">
           Open app
         </Link>
       </section>
