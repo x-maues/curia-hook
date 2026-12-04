@@ -18,10 +18,14 @@ import {IFeePolicy} from "../src/interfaces/IFeePolicy.sol";
 
 /// @notice Drives the deployed pool, one step per run, so each step lands on-chain where the frontend can see it.
 ///
-///   STEP=trade     a few swaps both ways (TRADES, default 6)
+///   STEP=trade     a few swaps both ways (TRADES, default 6; SELL_WETH and BUY_USDC set the size, about $4 each, so
+///                  six trades clear the $20 an epoch needs to count toward earned authority)
 ///   STEP=trend     a run of same-direction buys, the flow a momentum policy charges more
-///   STEP=arb       swap the pool back to the Chainlink price, the job arbitrageurs do on a real market
-///   STEP=propose   the curator queues the momentum policy; it can be activated after the pool's delay
+///   STEP=push      buy until the pool is PUSH_BPS (default 1000) above Chainlink: a trader overpaying, which LPs gain from
+///   STEP=arb       swap the pool back to the Chainlink price, the job arbitrageurs do on a real market. Run after `push`
+///                  in a later epoch, and that epoch records the LP loss an arbitrageur causes: the live demotion
+///   STEP=propose   the curator queues POLICY (gap | momentum | static, default gap) at their current floor; it can be
+///                  activated after the notice their tier gives them
 ///   STEP=activate  anyone executes it once due
 interface IAggregator {
     function latestRoundData() external view returns (uint80, int256, uint256, uint256, uint80);
@@ -56,20 +60,42 @@ contract LiveDemo is Script {
             for (uint256 i; i < n; ++i) {
                 bool sell = !trend && i % 2 == 1;
                 console2.log(sell ? "sell WETH, fee quoted" : "buy WETH, fee quoted", curia.quote(key, sell, 0));
-                _swap(router, key, sell, sell ? 0.0006 ether : 1e6 * (trend ? 2 : 1));
+                uint256 sellWeth = vm.envOr("SELL_WETH", uint256(0.0025 ether));
+                uint256 buyUsdc = vm.envOr("BUY_USDC", uint256(4e6));
+                _swap(router, key, sell, sell ? sellWeth : buyUsdc * (trend ? 2 : 1));
             }
+        } else if (s == keccak256("push")) {
+            _approve(weth, address(router));
+            _approve(usdc, address(router));
+            _pushFromFeed(router, key, vm.envOr("PUSH_BPS", uint256(1000)));
         } else if (s == keccak256("arb")) {
             _approve(weth, address(router));
             _approve(usdc, address(router));
             _arbToFeed(router, key);
         } else if (s == keccak256("propose")) {
-            curia.propose(key, IFeePolicy(vm.parseJsonAddress(json, ".momentumPolicy")), 100);
+            string memory which = vm.envOr("POLICY", string("gap"));
+            string memory field = keccak256(bytes(which)) == keccak256("momentum")
+                ? ".momentumPolicy"
+                : keccak256(bytes(which)) == keccak256("static") ? ".staticPolicy" : ".gapPolicy";
+            (, uint24 floor,,) = curia.pricing(key.toId());
+            curia.propose(key, IFeePolicy(vm.parseJsonAddress(json, field)), floor);
         } else if (s == keccak256("activate")) {
             curia.activate(key);
         } else {
-            revert("STEP: trade | trend | arb | propose | activate");
+            revert("STEP: trade | trend | push | arb | propose | activate");
         }
         vm.stopBroadcast();
+    }
+
+    /// @dev Buy until the pool sits PUSH_BPS above the feed: a trader overpaying, which LPs gain from. The next `arb`
+    ///      takes it back to the feed, and in that epoch the arbitrageur gains what LPs lose.
+    function _pushFromFeed(PoolSwapTest router, PoolKey memory key, uint256 bps) internal {
+        IAggregator feed = IAggregator(vm.envOr("ETH_USD_FEED", 0xd9c93081210dFc33326B2af4C2c11848095E6a9a));
+        (, int256 answer,,,) = feed.latestRoundData();
+        uint256 up = Math.mulDiv(uint256(answer), 10_000 + bps, 10_000);
+        uint160 target = uint160(Math.sqrt(Math.mulDiv(up, 1 << 192, 10 ** (12 + feed.decimals()))));
+        console2.log("pushing the pool above the feed, bps:", bps);
+        router.swap(key, SwapParams(false, -int256(10_000e6), target), PoolSwapTest.TestSettings(false, false), "");
     }
 
     function _arbToFeed(PoolSwapTest router, PoolKey memory key) internal {

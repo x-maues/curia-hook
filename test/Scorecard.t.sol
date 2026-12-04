@@ -24,7 +24,7 @@ contract ScorecardTest is CuriaFixture {
         (uint160 laterPrice,,,) = manager.getSlot0(id);
 
         vm.expectEmit(true, true, false, false, address(curia));
-        emit CuriaHook.Marked(id, 0, 0, 0);
+        emit CuriaHook.Marked(id, 0, 0, 0, false);
         _swap(true, 0.01 ether); // marks it, at the price before this swap
 
         // LPs received the negation of the swapper's deltas.

@@ -22,6 +22,8 @@ import {CuriaHook} from "../src/CuriaHook.sol";
 import {IFeePolicy} from "../src/interfaces/IFeePolicy.sol";
 import {StaticFeePolicy} from "../src/policies/StaticFeePolicy.sol";
 import {MomentumPolicy} from "../src/policies/MomentumPolicy.sol";
+import {OracleGapPolicy} from "../src/policies/OracleGapPolicy.sol";
+import {IPriceFeed} from "../src/interfaces/IPriceFeed.sol";
 import {PolicyLens} from "../src/periphery/PolicyLens.sol";
 
 interface IAggregator {
@@ -31,7 +33,8 @@ interface IAggregator {
 
 /// @notice Deploys Curia on Unichain Sepolia against the real PoolManager and PositionManager, and opens a WETH/USDC
 ///         pool at the live Chainlink ETH/USD price, curated by the deployer and priced by a flat 0.30% to start.
-///         The timelock is short so a demo can propose, wait and activate in one sitting.
+///         The pool has a mandate: the curator starts on probation and earns the creator's full rails on a record
+///         valued at the same Chainlink feed. Timelocks and epochs are short so a demo can show them in one sitting.
 contract Deploy is Script {
     address constant CREATE2_DEPLOYER = 0x4e59b44847b379578588920cA78FbF26c0B4956C;
     address constant PERMIT2 = 0x000000000022D473030F116dDEE9F6B43aC78BA3;
@@ -50,6 +53,7 @@ contract Deploy is Script {
         CuriaHook curia;
         StaticFeePolicy static30;
         MomentumPolicy momentum;
+        OracleGapPolicy gap;
         PolicyLens lens;
         PoolKey key;
         uint256 positionId;
@@ -72,6 +76,11 @@ contract Deploy is Script {
         d.static30 = new StaticFeePolicy(3000);
         // Base 0.30%; continuing a move costs 0.25 bp per tick of momentum up to +0.75%, reversing it earns up to -0.05%.
         d.momentum = new MomentumPolicy(MomentumPolicy.Params(3000, 25, 7500, -5, 500, 5, 120));
+        // Base 0.30%; swaps that close a gap of more than 40 bp to Chainlink pay half of it, capped at +0.70%
+        // (research/FINDINGS.md #18). On probation the pool's own range clips this to 0.40%.
+        d.gap = new OracleGapPolicy(
+            OracleGapPolicy.Params(IPriceFeed(address(e.feed)), -20, _maxAge(), 3000, 40, 5_000, 7_000)
+        );
         d.lens = new PolicyLens();
 
         d.key = PoolKey(
@@ -89,7 +98,7 @@ contract Deploy is Script {
             delay: uint32(vm.envOr("DELAY", uint256(10 minutes))),
             window: uint32(vm.envOr("WINDOW", uint256(5 minutes)))
         });
-        d.curia.createPool(d.key, sqrtPriceX96, rails, msg.sender, d.static30);
+        d.curia.createPoolWithMandate(d.key, sqrtPriceX96, rails, _mandate(e, rails), msg.sender, d.static30);
         d.positionId = _provide(e, d.key, sqrtPriceX96, msg.sender);
         vm.stopBroadcast();
 
@@ -97,6 +106,30 @@ contract Deploy is Script {
         console2.log("pool id");
         console2.logBytes32(PoolId.unwrap(d.key.toId()));
         _write(e, d, msg.sender);
+    }
+
+    /// @dev Probation 0.20%..0.40%, established 0.10%..0.70%, then the rails (0.01%..1%). Notice shrinks as the
+    ///      curator climbs. An epoch is on target when LPs did not lose money over it at the Chainlink price.
+    function _mandate(Env memory e, CuriaHook.Rails memory rails) internal view returns (CuriaHook.Mandate memory) {
+        return CuriaHook.Mandate({
+            feed: IPriceFeed(address(e.feed)),
+            shift: -20, // USDC 6 - WETH 18 - feed 8
+            maxAge: _maxAge(),
+            epoch: uint32(vm.envOr("EPOCH", uint256(30 minutes))),
+            promoteAfter: uint16(vm.envOr("PROMOTE_AFTER", uint256(2))),
+            targetPpm: int32(vm.envOr("TARGET_PPM", int256(0))),
+            minVolume: uint128(vm.envOr("MIN_VOLUME", uint256(20e6))), // $20: testnet flow is small
+            probation: CuriaHook.Tier(2000, 4000, rails.delay * 3),
+            established: CuriaHook.Tier(1000, 7000, rails.delay * 2),
+            seatAfter: uint16(vm.envOr("SEAT_AFTER", uint256(2))) // strikes on probation before the seat opens; 0 = never
+        });
+    }
+
+    /// @dev How old a Chainlink answer may be. Mainnet ETH/USD refreshes at least hourly, so 1 hour. The Unichain Sepolia
+    ///      feed updates only on deviation: over 201 hours it went quiet for more than an hour 59 times, up to 10.2 hours.
+    ///      Deploy there with FEED_MAX_AGE=43200 (12 hours), or the ladder freezes whenever the market is calm.
+    function _maxAge() internal view returns (uint32) {
+        return uint32(vm.envOr("FEED_MAX_AGE", uint256(1 hours)));
     }
 
     function _deployHook(IPoolManager manager) internal returns (CuriaHook) {
@@ -150,6 +183,8 @@ contract Deploy is Script {
         vm.serializeAddress(json, "hook", address(d.curia));
         vm.serializeAddress(json, "staticPolicy", address(d.static30));
         vm.serializeAddress(json, "momentumPolicy", address(d.momentum));
+        vm.serializeAddress(json, "gapPolicy", address(d.gap));
+        vm.serializeAddress(json, "feed", address(e.feed));
         vm.serializeAddress(json, "lens", address(d.lens));
         vm.serializeBytes32(json, "poolId", PoolId.unwrap(d.key.toId()));
         vm.serializeAddress(json, "poolManager", address(e.manager));

@@ -76,8 +76,9 @@ contract LiveAttacks is Test {
 
     function test_Live_CuratorCannotSkipTheNotice() public {
         IFeePolicy bad = new RevertingPolicy();
+        (, uint24 floor,,) = curia.pricing(key.toId());
         vm.prank(curator);
-        curia.propose(key, bad, 100);
+        curia.propose(key, bad, floor);
         (,, uint40 eta) = curia.proposal(key.toId());
         vm.expectRevert(abi.encodeWithSelector(CuriaHook.TooEarly.selector, eta));
         curia.activate(key);
@@ -93,7 +94,7 @@ contract LiveAttacks is Test {
         vm.expectRevert(CuriaHook.InvalidFloor.selector);
         curia.propose(key, bad, minFee == 0 ? maxFee + 1 : minFee - 1);
         vm.stopPrank();
-        console2.log("curator: fee floor outside the creation-time limits reverts InvalidFloor");
+        console2.log("curator: fee floor outside their current range reverts InvalidFloor", minFee, maxFee);
     }
 
     /// A policy that burns all its gas does not stop the pool. The swap completes at the creator's fallback fee.
@@ -110,21 +111,24 @@ contract LiveAttacks is Test {
     /// A failing policy is not a way under the floor.
     function test_Live_FailingPolicyCannotDuckTheFloor() public {
         _install(new RevertingPolicy());
+        (,,, uint24 maxFee) = curia.pricing(key.toId());
         vm.prank(curator);
-        curia.raiseFloor(key, 6000);
+        curia.raiseFloor(key, maxFee); // the top of the curator's current range, above the fallback
         uint24 fee = _swap();
-        assertEq(fee, 6000);
+        assertEq(fee, maxFee);
         console2.log("reverting policy under a raised floor: charged the floor", fee);
     }
 
     /// A swapper who sends just too little gas for the policy does not get the fallback fee. The hook reverts instead.
     function test_Live_GasStarvedSwapCannotBuyTheFallback() public {
-        _install(new GasHungryPolicy(9000, 40_000));
+        (,,, uint24 maxFee) = curia.pricing(key.toId());
+        assertTrue(maxFee != fallbackFee);
+        _install(new GasHungryPolicy(maxFee, 40_000));
         uint256 ok;
         uint256 rejected;
         for (uint256 g = 120_000; g < 400_000; g += 2_500) {
             try this.swapWithGas{gas: g}() returns (uint24 fee) {
-                assertEq(fee, 9000, "never the fallback");
+                assertEq(fee, maxFee, "never the fallback");
                 ++ok;
             } catch {
                 ++rejected;
@@ -132,8 +136,47 @@ contract LiveAttacks is Test {
         }
         assertGt(ok, 0);
         console2.log("gas limits rejected:", rejected);
-        console2.log("gas limits that paid the policy fee (0.90%):", ok);
+        console2.log("gas limits that paid the policy fee:", ok, maxFee);
         console2.log("gas limits that paid the fallback: 0");
+    }
+
+    /// Earned authority on the live pool: the deployer is on probation, inside the creator's rails, and the scorecard
+    /// marks at the real Chainlink feed.
+    function test_Live_CuratorStartsOnProbation_MarkedAtChainlink() public {
+        PoolId id = key.toId();
+        (,, uint24 minFee, uint24 maxFee) = curia.pricing(id);
+        CuriaHook.Mandate memory m = curia.mandate(id);
+        (uint24 railMin, uint24 railMax,) = curia.top(id);
+        (uint8 tier,,,,,,) = curia.standing(id);
+        assertEq(tier, 0, "on probation");
+        assertEq(minFee, m.probation.minFee);
+        assertEq(maxFee, m.probation.maxFee);
+        assertTrue(railMin <= minFee && maxFee <= railMax, "inside the rails");
+
+        (,,, uint32 window) = curia.governance(id);
+        _swap();
+        vm.warp(block.timestamp + window);
+        _swap();
+        vm.warp(block.timestamp + window);
+        // The marking swap may also close an epoch (which resets the standing), so read its Marked event.
+        vm.recordLogs();
+        _swapRaw();
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        bool marked;
+        bool atMarket;
+        for (uint256 i; i < logs.length; ++i) {
+            if (
+                logs[i].emitter == address(curia)
+                    && logs[i].topics[0] == keccak256("Marked(bytes32,uint256,int256,uint256,bool)")
+            ) {
+                (,, atMarket) = abi.decode(logs[i].data, (int256, uint256, bool));
+                marked = true;
+            }
+        }
+        assertTrue(marked && atMarket, "a bucket was marked, at the Chainlink price");
+        console2.log("probation range (pips):", minFee, maxFee);
+        console2.log("creator's rails (pips):", railMin, railMax);
+        console2.log("bucket marked at the live Chainlink ETH/USD price");
     }
 
     function swapWithGas() external returns (uint24) {
@@ -147,6 +190,15 @@ contract LiveAttacks is Test {
         (,, uint40 eta) = curia.proposal(key.toId());
         vm.warp(eta);
         curia.activate(key); // anyone can
+    }
+
+    function _swapRaw() internal {
+        router.swap(
+            key,
+            SwapParams(true, -int256(0.0006 ether), TickMath.MIN_SQRT_PRICE + 1),
+            PoolSwapTest.TestSettings(false, false),
+            ""
+        );
     }
 
     function _swap() internal returns (uint24 fee) {
