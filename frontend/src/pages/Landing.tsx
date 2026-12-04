@@ -144,6 +144,32 @@ export default function Landing() {
       <section className="block reveal">
         <div className="block-head">
           <h2>
+            Three approaches to <em>active liquidity.</em>
+          </h2>
+          <p>Different jobs. Curia is the only one that makes pricing a delegated, accountable role.</p>
+        </div>
+        <div className="grid grid-3 approaches">
+          <div className="card">
+            <span className="tick">Dynamic-fee hook</span>
+            <h3>A formula</h3>
+            <p>Changes the fee by a fixed formula, owned by whoever deployed it.</p>
+          </div>
+          <div className="card">
+            <span className="tick">Managed LP position</span>
+            <h3>A manager with your capital</h3>
+            <p>Decides where liquidity sits. Needs custody or control of the position.</p>
+          </div>
+          <div className="card featured-approach">
+            <span className="tick">Curia</span>
+            <h3>Delegated pricing authority</h3>
+            <p>A curator picks the fee rule. The hook enforces the limits. LP results move their authority, and a failing curator loses the seat.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="block reveal">
+        <div className="block-head">
+          <h2>
             Who it's <em>for.</em>
           </h2>
           <p>Vaults decide where liquidity sits. Curia decides what it charges. The two stack.</p>

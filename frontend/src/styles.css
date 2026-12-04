@@ -556,3 +556,5 @@ details.more > summary:hover { color: var(--text); }
 .seat-open span { color: var(--text); opacity: 0.85; font-size: 14px; }
 @keyframes seat-pulse { 50% { box-shadow: 0 0 0 4px rgba(255, 122, 154, 0.12); } }
 @media (prefers-reduced-motion: reduce) { .seat-open { animation: none; } }
+.approaches .featured-approach { border-color: rgba(182, 163, 255, 0.55); background: linear-gradient(160deg, rgba(139, 108, 255, 0.16), rgba(13, 11, 24, 0.9)); box-shadow: 0 16px 50px -24px rgba(139, 108, 255, 0.9); }
+.approaches p { color: var(--muted); }

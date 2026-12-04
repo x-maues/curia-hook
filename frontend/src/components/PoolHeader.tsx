@@ -35,6 +35,7 @@ export default function PoolHeader({ pool }: { pool: ReturnType<typeof usePool> 
         </div>
         <div className="row" style={{ gap: 8 }}>
           <span className="badge warn">Testnet</span>
+          <span className="badge warn">Unaudited</span>
           <a className="badge" href={addrUrl(ADDR.hook)} target="_blank" rel="noreferrer">
             View contract ↗
           </a>
