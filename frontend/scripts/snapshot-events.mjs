@@ -27,6 +27,13 @@ async function retry(f) {
   }
 }
 
+// Hosted builds (Vercel, CI) ship the committed snapshot: indexing a public endpoint there can be slow or rate-limited.
+// Refresh it locally with `npm run snapshot` and commit src/lib/history.json.
+if (process.env.VERCEL || process.env.CI) {
+  console.log("snapshot skipped on a hosted build; using the committed history.json");
+  process.exit(0);
+}
+
 let head;
 try {
   head = await retry(() => client.getBlockNumber());

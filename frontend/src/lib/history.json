@@ -1,7 +1,7 @@
 {
  "hook": "0x4742898c44eb88Ad2A832E823352124691B060C0",
  "deployBlock": 69509997,
- "toBlock": "69510107n",
+ "toBlock": "69512158n",
  "events": [
   {
    "name": "Initialize",
@@ -38,6 +38,798 @@
    "logIndex": 1,
    "tx": "0xdeb07b028d0530898cbdbd4b821af504dd3847c5c14de074ea2aab3e2db59398",
    "ts": 1796362474
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "2470767454740856n",
+    "amount1": "-4000000n",
+    "sqrtPriceX96": "3225871577054827055885977n",
+    "liquidity": "3712521414466n",
+    "tick": -202188,
+    "fee": 3000
+   },
+   "blockNumber": "69510177n",
+   "logIndex": 0,
+   "tx": "0x53076bf36fc0a8bdf1ef6077d24bf1de072b416a37a75cfbc02bf5058ccfebe5",
+   "ts": 1796362605
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "-2500000000000000n",
+    "amount1": "4022144n",
+    "sqrtPriceX96": "3140035810331591101450298n",
+    "liquidity": "3712521414466n",
+    "tick": -202728,
+    "fee": 3000
+   },
+   "blockNumber": "69510177n",
+   "logIndex": 3,
+   "tx": "0x02f81ddfdd1022869c9978caf8fa5275a2290fa14a04b044a3a3601e35964183",
+   "ts": 1796362605
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "2471899179032903n",
+    "amount1": "-4000000n",
+    "sqrtPriceX96": "3225142905169004548926999n",
+    "liquidity": "3712521414466n",
+    "tick": -202193,
+    "fee": 3000
+   },
+   "blockNumber": "69510177n",
+   "logIndex": 6,
+   "tx": "0x8086b54a73c683143151f00beadbeb7911640b6cacacba51ed6bff77e2eb243f",
+   "ts": 1796362605
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "-2500000000000000n",
+    "amount1": "4020351n",
+    "sqrtPriceX96": "3139345396190806488275511n",
+    "liquidity": "3712521414466n",
+    "tick": -202732,
+    "fee": 3000
+   },
+   "blockNumber": "69510177n",
+   "logIndex": 9,
+   "tx": "0x5a3ffb28e609a9284d206e6592ad80c33d3e3b9db4c794bd10e30f3e1ec61c16",
+   "ts": 1796362605
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "2472972201563457n",
+    "amount1": "-4000000n",
+    "sqrtPriceX96": "3224452491028219935752212n",
+    "liquidity": "3712521414466n",
+    "tick": -202197,
+    "fee": 3000
+   },
+   "blockNumber": "69510177n",
+   "logIndex": 12,
+   "tx": "0x175472ee2a833f5c847378b5c3cc7fd6eea80eada18e221fd434ea00986440a2",
+   "ts": 1796362605
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "-2500000000000000n",
+    "amount1": "4018653n",
+    "sqrtPriceX96": "3138691223476414235143841n",
+    "liquidity": "3712521414466n",
+    "tick": -202736,
+    "fee": 3000
+   },
+   "blockNumber": "69510177n",
+   "logIndex": 15,
+   "tx": "0x120d568c830e47bd68cbba5df7dd08f1294362cf4c2b71739cbd2e896d20c185",
+   "ts": 1796362605
+  },
+  {
+   "name": "EpochScored",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "outcome": 0,
+    "markout": "0n",
+    "volume": "0n",
+    "tier": 0,
+    "streak": 0
+   },
+   "blockNumber": "69510387n",
+   "logIndex": 0,
+   "tx": "0x499eddf47b63d2561e421d2b90c5e561e72540f1de16d20fbe23d9ff9ad43617",
+   "ts": 1796362815
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "2473989543471165n",
+    "amount1": "-4000000n",
+    "sqrtPriceX96": "3223798318313827682620542n",
+    "liquidity": "3712521414466n",
+    "tick": -202201,
+    "fee": 3000
+   },
+   "blockNumber": "69510387n",
+   "logIndex": 1,
+   "tx": "0x499eddf47b63d2561e421d2b90c5e561e72540f1de16d20fbe23d9ff9ad43617",
+   "ts": 1796362815
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "-2500000000000000n",
+    "amount1": "4017044n",
+    "sqrtPriceX96": "3138071382918006703318977n",
+    "liquidity": "3712521414466n",
+    "tick": -202740,
+    "fee": 3000
+   },
+   "blockNumber": "69510387n",
+   "logIndex": 4,
+   "tx": "0xe71f281b1657c0ad4d440446c7b957aa32f2fcb4a9b65b22fb2770a0e53d8558",
+   "ts": 1796362815
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "4207607620906053n",
+    "amount1": "-6931914n",
+    "sqrtPriceX96": "3285560142002299854608899n",
+    "liquidity": "3712521414466n",
+    "tick": -201822,
+    "fee": 3000
+   },
+   "blockNumber": "69510426n",
+   "logIndex": 0,
+   "tx": "0xeb0ee41a1e2ec352836349f4a6a522b8fa151bc67159f04c3aa2af0a6dceed01",
+   "ts": 1796362854
+  },
+  {
+   "name": "Marked",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "era": "0n",
+    "markout": "70741n",
+    "at": "1796362958n",
+    "atMarket": true
+   },
+   "blockNumber": "69510530n",
+   "logIndex": 0,
+   "tx": "0x0540de6a9f726cf59ca40c75b371ba752852b12f0c4aac6d8007f01895455fbe",
+   "ts": 1796362958
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "2260419348680683n",
+    "amount1": "-4000000n",
+    "sqrtPriceX96": "3370667236839713302085600n",
+    "liquidity": "3712521414466n",
+    "tick": -201310,
+    "fee": 3000
+   },
+   "blockNumber": "69510530n",
+   "logIndex": 1,
+   "tx": "0x0540de6a9f726cf59ca40c75b371ba752852b12f0c4aac6d8007f01895455fbe",
+   "ts": 1796362958
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "-2500000000000000n",
+    "amount1": "4386083n",
+    "sqrtPriceX96": "3277064722606944214712926n",
+    "liquidity": "3712521414466n",
+    "tick": -201873,
+    "fee": 3000
+   },
+   "blockNumber": "69510530n",
+   "logIndex": 4,
+   "tx": "0x297436ea6891dfc88fa7bce0142211d818fe92cf49f22f07dc337024e81acb70",
+   "ts": 1796362958
+  },
+  {
+   "name": "Marked",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "era": "0n",
+    "markout": "377408n",
+    "at": "1796363060n",
+    "atMarket": true
+   },
+   "blockNumber": "69510632n",
+   "logIndex": 0,
+   "tx": "0xa77b259197a8905b4a7c25439c5596927570271b3208fab84e536a970e03ca88",
+   "ts": 1796363060
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "2272005585938418n",
+    "amount1": "-4000000n",
+    "sqrtPriceX96": "3362171817444357662189627n",
+    "liquidity": "3712521414466n",
+    "tick": -201361,
+    "fee": 3000
+   },
+   "blockNumber": "69510632n",
+   "logIndex": 1,
+   "tx": "0xa77b259197a8905b4a7c25439c5596927570271b3208fab84e536a970e03ca88",
+   "ts": 1796363060
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "-2500000000000000n",
+    "amount1": "4364307n",
+    "sqrtPriceX96": "3269034020808921187979048n",
+    "liquidity": "3712521414466n",
+    "tick": -201922,
+    "fee": 3000
+   },
+   "blockNumber": "69510632n",
+   "logIndex": 4,
+   "tx": "0x71b617bdf234f9fa7cd28157d685212b16cebb6b3f28cd7c849315d22a1b573c",
+   "ts": 1796363060
+  },
+  {
+   "name": "Marked",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "era": "0n",
+    "markout": "-11526n",
+    "at": "1796363192n",
+    "atMarket": true
+   },
+   "blockNumber": "69510764n",
+   "logIndex": 0,
+   "tx": "0xe9da41a4c3f784c820b5ef77b79ccfc4d5fbe04770a1220454b0b1ba81af6bc2",
+   "ts": 1796363192
+  },
+  {
+   "name": "EpochScored",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "outcome": 1,
+    "markout": "436623n",
+    "volume": "47396189n",
+    "tier": 0,
+    "streak": 1
+   },
+   "blockNumber": "69510764n",
+   "logIndex": 1,
+   "tx": "0xe9da41a4c3f784c820b5ef77b79ccfc4d5fbe04770a1220454b0b1ba81af6bc2",
+   "ts": 1796363192
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "2283040136089014n",
+    "amount1": "-4000000n",
+    "sqrtPriceX96": "3354141115646334635455749n",
+    "liquidity": "3712521414466n",
+    "tick": -201408,
+    "fee": 3000
+   },
+   "blockNumber": "69510764n",
+   "logIndex": 2,
+   "tx": "0xe9da41a4c3f784c820b5ef77b79ccfc4d5fbe04770a1220454b0b1ba81af6bc2",
+   "ts": 1796363192
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "-2500000000000000n",
+    "amount1": "4343771n",
+    "sqrtPriceX96": "3261441581830371950375061n",
+    "liquidity": "3712521414466n",
+    "tick": -201969,
+    "fee": 3000
+   },
+   "blockNumber": "69510764n",
+   "logIndex": 5,
+   "tx": "0x403df0e861f37ac97520209ecd22f6288489001753ec8bc6dfa3cd5da7e604d1",
+   "ts": 1796363192
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "-3718680928211017n",
+    "amount1": "6034587n",
+    "sqrtPriceX96": "3132658680120182790190889n",
+    "liquidity": "3712521414466n",
+    "tick": -202775,
+    "fee": 3000
+   },
+   "blockNumber": "69510800n",
+   "logIndex": 0,
+   "tx": "0x754e8a20f122a2c07154bd00cbae5c91c3c9f8f1c92b4f9babee647d626ceccb",
+   "ts": 1796363228
+  },
+  {
+   "name": "Marked",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "era": "0n",
+    "markout": "-7864n",
+    "at": "1796363337n",
+    "atMarket": true
+   },
+   "blockNumber": "69510909n",
+   "logIndex": 13,
+   "tx": "0x3a027e2c07416ebd45c2506bb1c5cf4c9500c1c590572e7ba5cb0fb6dc038524",
+   "ts": 1796363337
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "2483400763304727n",
+    "amount1": "-4000000n",
+    "sqrtPriceX96": "3217765774957596237667590n",
+    "liquidity": "3712521414466n",
+    "tick": -202239,
+    "fee": 3000
+   },
+   "blockNumber": "69510909n",
+   "logIndex": 14,
+   "tx": "0x3a027e2c07416ebd45c2506bb1c5cf4c9500c1c590572e7ba5cb0fb6dc038524",
+   "ts": 1796363337
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "-2500000000000000n",
+    "amount1": "4002224n",
+    "sqrtPriceX96": "3132355122958695268459702n",
+    "liquidity": "3712521414466n",
+    "tick": -202777,
+    "fee": 3000
+   },
+   "blockNumber": "69510909n",
+   "logIndex": 17,
+   "tx": "0x74b4608fad91d73b4ce89c68e62c7e1836935fb94b6de172868f4c7c96f6c0ac",
+   "ts": 1796363337
+  },
+  {
+   "name": "Marked",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "era": "0n",
+    "markout": "-225422n",
+    "at": "1796363460n",
+    "atMarket": true
+   },
+   "blockNumber": "69511032n",
+   "logIndex": 0,
+   "tx": "0x07ae4a4377039dee01bfc16859ec9a31c62bde6e19270dcac79ef6bb2f0fb35e",
+   "ts": 1796363460
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "2483875753711286n",
+    "amount1": "-4000000n",
+    "sqrtPriceX96": "3217462217796108715936403n",
+    "liquidity": "3712521414466n",
+    "tick": -202240,
+    "fee": 3000
+   },
+   "blockNumber": "69511032n",
+   "logIndex": 1,
+   "tx": "0x07ae4a4377039dee01bfc16859ec9a31c62bde6e19270dcac79ef6bb2f0fb35e",
+   "ts": 1796363460
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "-2500000000000000n",
+    "amount1": "4001479n",
+    "sqrtPriceX96": "3132067466121579010348606n",
+    "liquidity": "3712521414466n",
+    "tick": -202779,
+    "fee": 3000
+   },
+   "blockNumber": "69511032n",
+   "logIndex": 4,
+   "tx": "0x85df1958d4de166827fe42754bb5e3f3f8e157440e58adeba8dafd0977d006c2",
+   "ts": 1796363460
+  },
+  {
+   "name": "Marked",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "era": "0n",
+    "markout": "23727n",
+    "at": "1796363537n",
+    "atMarket": true
+   },
+   "blockNumber": "69511109n",
+   "logIndex": 0,
+   "tx": "0xba4f8a947225353717f133dadd147846a11a1e46ba8b1d38895defd855580264",
+   "ts": 1796363537
+  },
+  {
+   "name": "EpochScored",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "outcome": 2,
+    "markout": "-209559n",
+    "volume": "30744889n",
+    "tier": 0,
+    "streak": 0
+   },
+   "blockNumber": "69511109n",
+   "logIndex": 1,
+   "tx": "0xba4f8a947225353717f133dadd147846a11a1e46ba8b1d38895defd855580264",
+   "ts": 1796363537
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "2484325989892895n",
+    "amount1": "-4000000n",
+    "sqrtPriceX96": "3217174560958992457825307n",
+    "liquidity": "3712521414466n",
+    "tick": -202242,
+    "fee": 3000
+   },
+   "blockNumber": "69511109n",
+   "logIndex": 2,
+   "tx": "0xba4f8a947225353717f133dadd147846a11a1e46ba8b1d38895defd855580264",
+   "ts": 1796363537
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "-2500000000000000n",
+    "amount1": "4000773n",
+    "sqrtPriceX96": "3131794875420420266442320n",
+    "liquidity": "3712521414466n",
+    "tick": -202780,
+    "fee": 3000
+   },
+   "blockNumber": "69511109n",
+   "logIndex": 5,
+   "tx": "0x92e6ca557716e2ed14293074b0c0f59e30d9036f625535bee4db6adb451f5c3d",
+   "ts": 1796363537
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "4395457307809356n",
+    "amount1": "-7226908n",
+    "sqrtPriceX96": "3285560142002299854608899n",
+    "liquidity": "3712521414466n",
+    "tick": -201822,
+    "fee": 3000
+   },
+   "blockNumber": "69511148n",
+   "logIndex": 0,
+   "tx": "0xf006a0ce5d77d809b416bac7449ddcaf3cb6134393f86d18d5b11d1f9a9c563a",
+   "ts": 1796363576
+  },
+  {
+   "name": "Marked",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "era": "0n",
+    "markout": "23729n",
+    "at": "1796363679n",
+    "atMarket": true
+   },
+   "blockNumber": "69511251n",
+   "logIndex": 8,
+   "tx": "0x9f325924618620fba47f516159b7b79a3774f1cbf45e3598bae2632cf69c894d",
+   "ts": 1796363679
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "2260419348680683n",
+    "amount1": "-4000000n",
+    "sqrtPriceX96": "3370667236839713302085600n",
+    "liquidity": "3712521414466n",
+    "tick": -201310,
+    "fee": 3000
+   },
+   "blockNumber": "69511251n",
+   "logIndex": 9,
+   "tx": "0x9f325924618620fba47f516159b7b79a3774f1cbf45e3598bae2632cf69c894d",
+   "ts": 1796363679
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "-2500000000000000n",
+    "amount1": "4386083n",
+    "sqrtPriceX96": "3277064722606944214712926n",
+    "liquidity": "3712521414466n",
+    "tick": -201873,
+    "fee": 3000
+   },
+   "blockNumber": "69511251n",
+   "logIndex": 12,
+   "tx": "0x1e398f5366725ae15b26847dcca07b775da7b7310db36548f9defecabcc04a0e",
+   "ts": 1796363679
+  },
+  {
+   "name": "Marked",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "era": "0n",
+    "markout": "436247n",
+    "at": "1796363781n",
+    "atMarket": true
+   },
+   "blockNumber": "69511353n",
+   "logIndex": 0,
+   "tx": "0xf66b79c1e4f95913846d435bd9c7188304a6409e95a005f0963c207de4f40c75",
+   "ts": 1796363781
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "2272005585938418n",
+    "amount1": "-4000000n",
+    "sqrtPriceX96": "3362171817444357662189627n",
+    "liquidity": "3712521414466n",
+    "tick": -201361,
+    "fee": 3000
+   },
+   "blockNumber": "69511353n",
+   "logIndex": 1,
+   "tx": "0xf66b79c1e4f95913846d435bd9c7188304a6409e95a005f0963c207de4f40c75",
+   "ts": 1796363781
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "-2500000000000000n",
+    "amount1": "4364307n",
+    "sqrtPriceX96": "3269034020808921187979048n",
+    "liquidity": "3712521414466n",
+    "tick": -201922,
+    "fee": 3000
+   },
+   "blockNumber": "69511353n",
+   "logIndex": 4,
+   "tx": "0xadda432f4c45383d22f797aec4c8093036ecd832ba453a657b5cad2dc821c2ff",
+   "ts": 1796363781
+  },
+  {
+   "name": "Marked",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "era": "0n",
+    "markout": "-14667n",
+    "at": "1796363882n",
+    "atMarket": true
+   },
+   "blockNumber": "69511454n",
+   "logIndex": 0,
+   "tx": "0x83aa8cd8f664221dfa6f78d86e95514ce5bb754a25c69a21b3d085d0e67bd298",
+   "ts": 1796363882
+  },
+  {
+   "name": "EpochScored",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "outcome": 1,
+    "markout": "445309n",
+    "volume": "31615243n",
+    "tier": 0,
+    "streak": 1
+   },
+   "blockNumber": "69511454n",
+   "logIndex": 1,
+   "tx": "0x83aa8cd8f664221dfa6f78d86e95514ce5bb754a25c69a21b3d085d0e67bd298",
+   "ts": 1796363882
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "2283040136089014n",
+    "amount1": "-4000000n",
+    "sqrtPriceX96": "3354141115646334635455749n",
+    "liquidity": "3712521414466n",
+    "tick": -201408,
+    "fee": 3000
+   },
+   "blockNumber": "69511454n",
+   "logIndex": 2,
+   "tx": "0x83aa8cd8f664221dfa6f78d86e95514ce5bb754a25c69a21b3d085d0e67bd298",
+   "ts": 1796363882
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "-2500000000000000n",
+    "amount1": "4343771n",
+    "sqrtPriceX96": "3261441581830371950375061n",
+    "liquidity": "3712521414466n",
+    "tick": -201969,
+    "fee": 3000
+   },
+   "blockNumber": "69511454n",
+   "logIndex": 5,
+   "tx": "0x9efb51537d80f482616f3f1fb23b2f153ce245fec4d90cde37b9e7c91d4f53ca",
+   "ts": 1796363882
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "-4116022100063680n",
+    "amount1": "6651320n",
+    "sqrtPriceX96": "3119497105777058973154637n",
+    "liquidity": "3712521414466n",
+    "tick": -202859,
+    "fee": 3000
+   },
+   "blockNumber": "69511489n",
+   "logIndex": 4,
+   "tx": "0x375febb61e7775fc0ca91e36d5188ae689425daf806b426df9edb9460d5b0a15",
+   "ts": 1796363917
+  },
+  {
+   "name": "Marked",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "era": "0n",
+    "markout": "-10852n",
+    "at": "1796364021n",
+    "atMarket": true
+   },
+   "blockNumber": "69511593n",
+   "logIndex": 0,
+   "tx": "0x774853ac24031ad3becb0504ec5f0203d5ce9287c90c4b9b8c1939b4f0973385",
+   "ts": 1796364021
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "2504121127739923n",
+    "amount1": "-4000000n",
+    "sqrtPriceX96": "3204604200614472420631338n",
+    "liquidity": "3712521414466n",
+    "tick": -202321,
+    "fee": 3000
+   },
+   "blockNumber": "69511593n",
+   "logIndex": 1,
+   "tx": "0x774853ac24031ad3becb0504ec5f0203d5ce9287c90c4b9b8c1939b4f0973385",
+   "ts": 1796364021
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "-2500000000000000n",
+    "amount1": "3969981n",
+    "sqrtPriceX96": "3119881628870655856693875n",
+    "liquidity": "3712521414466n",
+    "tick": -202856,
+    "fee": 3000
+   },
+   "blockNumber": "69511593n",
+   "logIndex": 4,
+   "tx": "0xd5c100b8d5e6c3f9e66b4816dd03b86219ad438a579a517069812ee6380f4316",
+   "ts": 1796364021
+  },
+  {
+   "name": "Marked",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "era": "0n",
+    "markout": "-277758n",
+    "at": "1796364125n",
+    "atMarket": true
+   },
+   "blockNumber": "69511697n",
+   "logIndex": 3,
+   "tx": "0x5f54c8dc5a3dad2f4732a5c144b76740e6116eef65533f4905c96d359eb48f12",
+   "ts": 1796364125
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "2503512098195133n",
+    "amount1": "-4000000n",
+    "sqrtPriceX96": "3204988723708069304170576n",
+    "liquidity": "3712521414466n",
+    "tick": -202318,
+    "fee": 3000
+   },
+   "blockNumber": "69511697n",
+   "logIndex": 4,
+   "tx": "0x5f54c8dc5a3dad2f4732a5c144b76740e6116eef65533f4905c96d359eb48f12",
+   "ts": 1796364125
+  },
+  {
+   "name": "Swap",
+   "args": {
+    "id": "0xabfae3695bda4f8ff3618ae667763160974cdaba289ffc82cbadb90079875e06",
+    "sender": "0x99a0894C3037105079432DF75d9803AbB60B6B5e",
+    "amount0": "-2500000000000000n",
+    "amount1": "3970921n",
+    "sqrtPriceX96": "3120246087710453097332566n",
+    "liquidity": "3712521414466n",
+    "tick": -202854,
+    "fee": 3000
+   },
+   "blockNumber": "69511697n",
+   "logIndex": 7,
+   "tx": "0x7c1dadee958f1ee608d4731fe70e69ddecc8752777018650b48b53d7c9b46ca0",
+   "ts": 1796364125
   }
  ]
 }
